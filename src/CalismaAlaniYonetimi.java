@@ -1,3 +1,4 @@
+import java.util.List;
 
 public class CalismaAlaniYonetimi {
     private CalismaAlaniRepository repository;
@@ -23,16 +24,16 @@ public class CalismaAlaniYonetimi {
     }
 
     public void calismaAlanlariniListele() {
-        CalismaAlani[] liste = repository.tumunuGetir();
-        if (liste.length == 0) {
+        List<CalismaAlani> liste = repository.tumunuGetir();
+        if (liste.isEmpty()) {
             System.out.println("Listelenecek calisma alani yok.");
             return;
         }
-        for (int i = 0; i < liste.length; i++) {
+        for (CalismaAlani alan : liste) {
             System.out.println(
-                "ID: " + liste[i].getAlanId() +
-                " | Ad: " + liste[i].getAlanAdi() +
-                " | Uye Sayisi: " + liste[i].getUyeSayisi()
+                "ID: " + alan.getAlanId() +
+                " | Ad: " + alan.getAlanAdi() +
+                " | Uye Sayisi: " + alan.getUyeSayisi()
             );
         }
     }
@@ -41,3 +42,4 @@ public class CalismaAlaniYonetimi {
         return repository.idIleBul(alanId);
     }
 }
+
