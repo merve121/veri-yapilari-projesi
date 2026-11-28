@@ -1,37 +1,40 @@
-import java.util.ArrayList;
-import java.util.List;
-
 public class CalismaAlaniRepository {
-    private List<CalismaAlani> kayitlar;
+    private CalismaAlani[] kayitlar;
+    private int elemanSayisi;
 
     public CalismaAlaniRepository() {
-        this.kayitlar = new ArrayList<>();
+        this.kayitlar = new CalismaAlani[100];
+        this.elemanSayisi = 0;
     }
 
     public boolean ekle(CalismaAlani alan) {
         if (alan == null) {
             return false;
         }
-        for (int i = 0; i < kayitlar.size(); i++) {
-            if (kayitlar.get(i).getAlanId() == alan.getAlanId()) {
+        if (elemanSayisi >= kayitlar.length) {
+            return false;
+        }
+        for (int i = 0; i < elemanSayisi; i++) {
+            if (kayitlar[i].getAlanId() == alan.getAlanId()) {
                 return false;
             }
         }
-        kayitlar.add(alan);
+        kayitlar[elemanSayisi] = alan;
+        elemanSayisi++;
         return true;
     }
 
     public CalismaAlani idIleBul(int alanId) {
-        for (int i = 0; i < kayitlar.size(); i++) {
-            if (kayitlar.get(i).getAlanId() == alanId) {
-                return kayitlar.get(i);
+        for (int i = 0; i < elemanSayisi; i++) {
+            if (kayitlar[i].getAlanId() == alanId) {
+                return kayitlar[i];
             }
         }
         return null;
     }
 
     public boolean adGuncelle(int alanId, String yeniAd) {
-        if (yeniAd == null || yeniAd.trim().isEmpty()) {
+        if (yeniAd == null || yeniAd.equals("")) {
             return false;
         }
         CalismaAlani bulunan = idIleBul(alanId);
@@ -43,21 +46,25 @@ public class CalismaAlaniRepository {
     }
 
     public boolean idIleSil(int alanId) {
-        for (int i = 0; i < kayitlar.size(); i++) {
-            if (kayitlar.get(i).getAlanId() == alanId) {
-                kayitlar.remove(i);
+        for (int i = 0; i < elemanSayisi; i++) {
+            if (kayitlar[i].getAlanId() == alanId) {
+                for (int j = i; j < elemanSayisi - 1; j++) {
+                    kayitlar[j] = kayitlar[j + 1];
+                }
+                kayitlar[elemanSayisi - 1] = null;
+                elemanSayisi--;
                 return true;
             }
         }
         return false;
     }
 
-    public List<CalismaAlani> tumunuGetir() {
-        List<CalismaAlani> kopyaListe = new ArrayList<>();
-        for (int i = 0; i < kayitlar.size(); i++) {
-            kopyaListe.add(kayitlar.get(i));
+    public CalismaAlani[] tumunuGetir() {
+        CalismaAlani[] aktifKayitlar = new CalismaAlani[elemanSayisi];
+        for (int i = 0; i < elemanSayisi; i++) {
+            aktifKayitlar[i] = kayitlar[i];
         }
-        return kopyaListe;
+        return aktifKayitlar;
     }
 }
-    
+   
