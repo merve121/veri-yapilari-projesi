@@ -1,22 +1,39 @@
-import java.util.Arraylist;
-import java.util.List;
+public class CalismaAlaniYonetimi {
+    private CalismaAlaniRepository repository;
 
-public class CalismaAlaniYonetimi{
-  private List<CalismaAlani> calismaAlanlari;
-public CalismaAlaniYonetimi() {
-  this.calismaAlanlari = new Arraylist<>();
-}
-  public void calismaAlaniEkle(CalismaAlani alan)   {
-    if (alan != null) {
-      calismaAlanlari.add(alan);
-     }
-  }
-  public void calismaAlaniSil(int alanId) {
-    calismaAlanlari.removeIf(alan -> alan.getAlanId() == alanId);
-  } 
-public void alanlariListele() {
-  for (CalismaAlani alan : calismaAlanlari){
-    System.out.println("alan ıd : " + alan.getAlanId() + ", Alan Adı: " + alan.getAlanAdi());
-  }
-}
+    public CalismaAlaniYonetimi() {
+        this.repository = new CalismaAlaniRepository();
+    }
+
+    public boolean calismaAlaniEkle(int alanId, String alanAdi) {
+        if (alanAdi == null || alanAdi.equals("")) {
+            return false;
+        }
+        CalismaAlani yeniAlan = new CalismaAlani(alanId, alanAdi);
+        return repository.ekle(yeniAlan);
+    }
+
+    public CalismaAlani calismaAlaniBul(int alanId) {
+        return repository.idIleBul(alanId);
+    }
+
+    public boolean calismaAlaniGuncelle(int alanId, String yeniAd) {
+        return repository.adGuncelle(alanId, yeniAd);
+    }
+
+    public boolean calismaAlaniSil(int alanId) {
+        return repository.idIleSil(alanId);
+    }
+
+    public void alanlariListele() {
+        CalismaAlani[] liste = repository.tumunuGetir();
+        if (liste.length == 0) {
+            System.out.println("Listelenecek calisma alani bulunmuyor.");
+            return;
+        }
+        for (int i = 0; i < liste.length; i++) {
+            CalismaAlani alan = liste[i];
+            System.out.println("Alan ID: " + alan.getAlanId() + ", Alan Adi: " + alan.getAlanAdi());
+        }
+    }
 }
