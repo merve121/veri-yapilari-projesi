@@ -12,7 +12,7 @@ public class CalismaAlani{
   public void setAlanId(int alanId){
     this.alanId = alanId;
 
-  public String getAlanadi(){
+  public String getAlanAdi(){
     return alanAdi
       }
 public void setAlanAdi(String alanAdi) {
