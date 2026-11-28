@@ -1,21 +1,35 @@
-public class CalismaAlani{
-  private int alanId;
-  private String alanAdi;
+public class CalismaAlani {
+    private int alanId;
+    private String alanAdi;
+    private int uyeSayisi;
 
-  public CalismaAlani(int alanId, String alanAdi) {
-    this.alanId = alanId;
-    this.alanAdi = alanAdi;
-  }
-  public int getAlanId() {
-    return alanId;
-   }
-  public void setAlanId(int alanId){
-    this.alanId = alanId;
+    public CalismaAlani(int alanId, String alanAdi) {
+        this.alanId = alanId;
+        this.alanAdi = alanAdi;
+        this.uyeSayisi = 0;
+    }
 
-  public String getAlanAdi(){
-    return alanAdi
-      }
-public void setAlanAdi(String alanAdi) {
-  this.alanAdi = alanAdi;
+    public int getAlanId() {
+        return alanId;
+    }
+
+    public void setAlanId(int alanId) {
+        this.alanId = alanId;
+    }
+
+    public String getAlanAdi() {
+        return alanAdi;
+    }
+
+    public void setAlanAdi(String alanAdi) {
+        this.alanAdi = alanAdi;
+    }
+
+    public int getUyeSayisi() {
+        return uyeSayisi;
+    }
+
+    public void setUyeSayisi(int uyeSayisi) {
+        this.uyeSayisi = uyeSayisi;
+    }
 }
-  }
