@@ -1,9 +1,9 @@
 public class CalismaAlaniRepository {
-    private CalismaAlani[] kayitlar;
+    private CalismaAlani[] alanlar;
     private int elemanSayisi;
 
     public CalismaAlaniRepository() {
-        this.kayitlar = new CalismaAlani[100];
+        this.alanlar = new CalismaAlani[100];
         this.elemanSayisi = 0;
     }
 
@@ -11,47 +11,51 @@ public class CalismaAlaniRepository {
         if (alan == null) {
             return false;
         }
-        if (elemanSayisi >= kayitlar.length) {
+        if (elemanSayisi >= alanlar.length) {
             return false;
         }
         for (int i = 0; i < elemanSayisi; i++) {
-            if (kayitlar[i].getAlanId() == alan.getAlanId()) {
+            if (alanlar[i].getAlanId() == alan.getAlanId()) {
                 return false;
             }
         }
-        kayitlar[elemanSayisi] = alan;
+        alanlar[elemanSayisi] = alan;
         elemanSayisi++;
         return true;
     }
 
     public CalismaAlani idIleBul(int alanId) {
         for (int i = 0; i < elemanSayisi; i++) {
-            if (kayitlar[i].getAlanId() == alanId) {
-                return kayitlar[i];
+            if (alanlar[i].getAlanId() == alanId) {
+                return alanlar[i];
             }
         }
         return null;
     }
 
-    public boolean adGuncelle(int alanId, String yeniAd) {
-        if (yeniAd == null || yeniAd.equals("")) {
+    public boolean guncelle(int alanId, String yeniAd) {
+        if (yeniAd == null || yeniAd.length() == 0) {
             return false;
         }
-        CalismaAlani bulunan = idIleBul(alanId);
-        if (bulunan != null) {
-            bulunan.setAlanAdi(yeniAd);
-            return true;
+        for (int i = 0; i < elemanSayisi; i++) {
+            if (alanlar[i].getAlanId() == alanId) {
+                alanlar[i].setAlanAdi(yeniAd);
+                return true;
+            }
         }
         return false;
     }
 
-    public boolean idIleSil(int alanId) {
+    public boolean bosAlanSil(int alanId) {
         for (int i = 0; i < elemanSayisi; i++) {
-            if (kayitlar[i].getAlanId() == alanId) {
-                for (int j = i; j < elemanSayisi - 1; j++) {
-                    kayitlar[j] = kayitlar[j + 1];
+            if (alanlar[i].getAlanId() == alanId) {
+                if (alanlar[i].getUyeSayisi() > 0) {
+                    return false;
                 }
-                kayitlar[elemanSayisi - 1] = null;
+                for (int j = i; j < elemanSayisi - 1; j++) {
+                    alanlar[j] = alanlar[j + 1];
+                }
+                alanlar[elemanSayisi - 1] = null;
                 elemanSayisi--;
                 return true;
             }
@@ -60,11 +64,10 @@ public class CalismaAlaniRepository {
     }
 
     public CalismaAlani[] tumunuGetir() {
-        CalismaAlani[] aktifKayitlar = new CalismaAlani[elemanSayisi];
+        CalismaAlani[] liste = new CalismaAlani[elemanSayisi];
         for (int i = 0; i < elemanSayisi; i++) {
-            aktifKayitlar[i] = kayitlar[i];
+            liste[i] = alanlar[i];
         }
-        return aktifKayitlar;
+        return liste;
     }
 }
-   
