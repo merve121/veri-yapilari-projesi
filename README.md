@@ -4,7 +4,7 @@ Veri yapıları projesi
 Nisanur Sezer: CalismaAlani.java ve CalısmaAlaniYonetimi.java sınıflarının tasarlanması, ArrayList ile ekleme, silme ve listeleme fonksiyonlarının kodlanması.
 
 
-Merve Polat: Gorev.java ve GorevYonetimi.java GorevRepository.java sınıflarının oluşturulup tasarlanması, görev bilgilerinin ve durumlarının yönetilmesi için gerekli değişken ve metodların yazılması. 
+Merve Polat: Gorev.java ,GorevYonetimi.java ve GorevRepository.java sınıflarının oluşturulup tasarlanması, görev bilgilerinin ve durumlarının yönetilmesi için gerekli değişken ve metodların yazılması. 
 
 Ali Gökhan: Uye.java, UygunlukDurumu.java ve UyeYonetimi.java sınıflarının oluşturulup tasarlanması, üye bilgilerinin ve uygunluk durumunun yönetilmesi için gerekli değişken ve metodların yazılması. ArrayList ile üyeler saklanacak, üye ekleme, silme, güncelleme, listeleme, ada ve aktif görev sayısına göre sıralama ile üye numarasına göre arama işlemleri kodlanacak. Aktif görevi olan üyenin silinmesi engellenecek, aynı numaralı üyenin tekrar eklenmesi önlenecek.
 
