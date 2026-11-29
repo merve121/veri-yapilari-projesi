@@ -1,6 +1,4 @@
 
-import java.time.LocalDate;
-
 public class Gorev {
 
     // Görevin benzersiz numarası
@@ -12,53 +10,75 @@ public class Gorev {
     // Görevin açıklaması
     private String aciklama;
 
-    // Görevin teslim tarihi
-    private LocalDate teslimTarihi;
+    // Teslim tarihi
+    private int gun;
+    private int ay;
+    private int yil;
 
-    // Görevin mevcut durumu
-    private String durum;
+    // Görev durumları:
+    // 0 = Bekliyor
+    // 1 = Devam ediyor
+    // 2 = Tamamlandı
+    private int durum;
 
 
-    // Görev oluşturmak için constructor
+    // Constructor
+    // Yeni görev oluşturulurken çalışır
     public Gorev(int gorevId, String gorevAdi,
-                 String aciklama, LocalDate teslimTarihi) {
+                 String aciklama, int gun,
+                 int ay, int yil) {
 
         this.gorevId = gorevId;
         this.gorevAdi = gorevAdi;
         this.aciklama = aciklama;
-        this.teslimTarihi = teslimTarihi;
 
-        // Yeni oluşturulan görev başlangıçta bekliyor
-        this.durum = "BEKLIYOR";
+        this.gun = gun;
+        this.ay = ay;
+        this.yil = yil;
+
+        // Her yeni görev başlangıçta bekliyor
+        this.durum = 0;
     }
 
 
-    // Görev numarasını döndürür
+    // Görev numarasını getirir
     public int getGorevId() {
         return gorevId;
     }
 
 
-    // Görev adını döndürür
+    // Görev adını getirir
     public String getGorevAdi() {
         return gorevAdi;
     }
 
 
-    // Görev açıklamasını döndürür
+    // Görev açıklamasını getirir
     public String getAciklama() {
         return aciklama;
     }
 
 
-    // Teslim tarihini döndürür
-    public LocalDate getTeslimTarihi() {
-        return teslimTarihi;
+    // Teslim gününü getirir
+    public int getGun() {
+        return gun;
     }
 
 
-    // Görev durumunu döndürür
-    public String getDurum() {
+    // Teslim ayını getirir
+    public int getAy() {
+        return ay;
+    }
+
+
+    // Teslim yılını getirir
+    public int getYil() {
+        return yil;
+    }
+
+
+    // Görev durumunu getirir
+    public int getDurum() {
         return durum;
     }
 
@@ -67,22 +87,26 @@ public class Gorev {
     public void gorevBilgileriniGuncelle(
             String yeniAd,
             String yeniAciklama,
-            LocalDate yeniTarih) {
+            int yeniGun,
+            int yeniAy,
+            int yeniYil) {
 
-        gorevAdi = yeniAd;
-        aciklama = yeniAciklama;
-        teslimTarihi = yeniTarih;
+        this.gorevAdi = yeniAd;
+        this.aciklama = yeniAciklama;
+
+        this.gun = yeniGun;
+        this.ay = yeniAy;
+        this.yil = yeniYil;
     }
 
 
-    // Görevin durumunu değiştirir
-    public void durumDegistir(String yeniDurum) {
+    // Görev durumunu değiştirir
+    public void durumDegistir(int yeniDurum) {
 
-        if (yeniDurum.equals("BEKLIYOR")
-                || yeniDurum.equals("DEVAM_EDIYOR")
-                || yeniDurum.equals("TAMAMLANDI")) {
+        // Sadece 0, 1 ve 2 değerleri kabul edilir
+        if (yeniDurum >= 0 && yeniDurum <= 2) {
 
-            durum = yeniDurum;
+            this.durum = yeniDurum;
         }
     }
 
@@ -90,10 +114,28 @@ public class Gorev {
     // Görev bilgilerini ekrana yazdırır
     public void bilgileriYazdir() {
 
-        System.out.println("Görev ID: " + gorevId);
-        System.out.println("Görev Adı: " + gorevAdi);
-        System.out.println("Açıklama: " + aciklama);
-        System.out.println("Teslim Tarihi: " + teslimTarihi);
-        System.out.println("Durum: " + durum);
+        System.out.println("Gorev ID: " + gorevId);
+
+        System.out.println("Gorev Adi: " + gorevAdi);
+
+        System.out.println("Aciklama: " + aciklama);
+
+        System.out.println("Teslim Tarihi: "
+                + gun + "/" + ay + "/" + yil);
+
+        System.out.print("Gorev Durumu: ");
+
+        if (durum == 0) {
+            System.out.println("Bekliyor");
+        }
+
+        else if (durum == 1) {
+            System.out.println("Devam Ediyor");
+        }
+
+        else if (durum == 2) {
+            System.out.println("Tamamlandi");
+        }
     }
 }
+
