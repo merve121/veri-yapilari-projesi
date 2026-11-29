@@ -26,13 +26,18 @@ public class Görevatama {
                     System.out.println((i + 1) + "- " + repo.gorevGetir(i).getGorevAdi());
                 System.out.print("Hangi görev? ");
                 Gorev g = repo.gorevGetir(sc.nextInt() - 1);
-                if (g == null) { System.out.println("Görev yok"); continue; }
-
+                if (g == null) {
+                    System.out.println("Görev yok"); 
+                    continue; 
+                }
                 // aynı görev zaten atanmış mı
                 boolean var = false;
                 for (int i = 0; i < sayi; i++)
                     if (gorevler[i].equals(g.getGorevAdi())) var = true;
-                if (var) { System.out.println("Bu görev zaten atanmış"); continue; }
+                if (var) { 
+                    System.out.println("Bu görev zaten atanmış");
+                    continue;
+                }
 
                 // uygun üyeler (limiti dolmayanlar) ve en az görevi olan
                 int enAz = -1;
@@ -43,7 +48,10 @@ public class Görevatama {
                         if (enAz == -1 || aktif[i] < aktif[enAz]) enAz = i;
                     }
                 }
-                if (enAz == -1) { System.out.println("Uygun üye yok"); continue; }
+                if (enAz == -1) {
+                    System.out.println("Uygun üye yok");
+                    continue;
+                }
 
                 System.out.print("Önerilen: " + isimler[enAz] + ". Atansın mı? (e/h) ");
                 if (sc.next().equals("e")) {
