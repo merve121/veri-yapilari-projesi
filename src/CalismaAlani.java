@@ -2,7 +2,7 @@ public class CalismaAlani {
     private int alanId;
     private String alanAdi;
     private int uyeSayisi;
-    
+
     public CalismaAlani(int alanId, String alanAdi) {
         this.alanId = alanId;
         this.alanAdi = alanAdi;
@@ -30,6 +30,18 @@ public class CalismaAlani {
     }
 
     public void setUyeSayisi(int uyeSayisi) {
-        this.uyeSayisi = uyeSayisi;
+        if (uyeSayisi >= 0) {
+            this.uyeSayisi = uyeSayisi;
+        }
+    }
+
+    public void uyeSayisiArtir() {
+        this.uyeSayisi++;
+    }
+
+    public void uyeSayisiAzalt() {
+        if (this.uyeSayisi > 0) {
+            this.uyeSayisi--;
+        }
     }
 }
