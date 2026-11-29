@@ -2,7 +2,7 @@ public class CalismaAlani {
     private int alanId;
     private String alanAdi;
     private int uyeSayisi;
-
+    
     public CalismaAlani(int alanId, String alanAdi) {
         this.alanId = alanId;
         this.alanAdi = alanAdi;
