@@ -1,40 +1,58 @@
+import java.util.ArrayList;
 import java.util.List;
 
-public class CalismaAlaniYonetimi {
-    private CalismaAlaniRepository repository;
+public class CalismaAlaniRepository {
+    private ArrayList<CalismaAlani> alanlar;
 
-    public CalismaAlaniYonetimi() {
-        this.repository = new CalismaAlaniRepository();
+    public CalismaAlaniRepository() {
+        this.alanlar = new ArrayList<>();
     }
-    public boolean calismaAlaniEkle(int alanId, String alanAdi) {
-        if (alanAdi == null || alanAdi.length() == 0) {
+  public boolean ekle(CalismaAlani alan) {
+        if (alan == null) {
             return false;
         }
-        CalismaAlani yeniAlan = new CalismaAlani(alanId, alanAdi);
-        return repository.ekle(yeniAlan);
-    }
-    public boolean calismaAlaniSil(int alanId) {
-        return repository.bosAlanSil(alanId);
-    }
-    public boolean calismaAlaniGuncelle(int alanId, String yeniAd) {
-        return repository.guncelle(alanId, yeniAd);
-    }
-    public void calismaAlanlariniListele() {
-        List<CalismaAlani> liste = repository.tumunuGetir();
-        if (liste.isEmpty()) {
-            System.out.println("Listelenecek calisma alani yok.");
-            return;
+        for (int i = 0; i < alanlar.size(); i++) {
+            if (alanlar.get(i).getAlanId() == alan.getAlanId()) {
+                return false;
+            }
         }
-        for (CalismaAlani alan : liste) {
-            System.out.println(
-                "ID: " + alan.getAlanId() +
-                " | Ad: " + alan.getAlanAdi() +
-                " | Uye Sayisi: " + alan.getUyeSayisi()
-            );
-        }
+        alanlar.add(alan);
+        return true;
     }
-    public CalismaAlani calismaAlaniAra(int alanId) {
-        return repository.idIleBul(alanId);
+    public CalismaAlani idIleBul(int alanId) {
+        for (int i = 0; i < alanlar.size(); i++) {
+            if (alanlar.get(i).getAlanId() == alanId) {
+                return alanlar.get(i);
+            }
+        }
+        return null;
+    }
+    public boolean guncelle(int alanId, String yeniAd) {
+        if (yeniAd == null || yeniAd.length() == 0) {
+            return false;
+        }
+        for (int i = 0; i < alanlar.size(); i++) {
+            if (alanlar.get(i).getAlanId() == alanId) {
+                alanlar.get(i).setAlanAdi(yeniAd);
+                return true;
+            }
+        }
+        return false;
+    }
+    public boolean bosAlanSil(int alanId) {
+        for (int i = 0; i < alanlar.size(); i++) {
+            if (alanlar.get(i).getAlanId() == alanId) {
+                if (alanlar.get(i).getUyeSayisi() > 0) {
+                    return false;
+                }
+                alanlar.remove(i);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public List<CalismaAlani> tumunuGetir() {
+        return new ArrayList<>(alanlar);
     }
 }
-
