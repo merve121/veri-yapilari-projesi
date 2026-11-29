@@ -7,7 +7,6 @@ public class CalismaAlaniRepository {
     public CalismaAlaniRepository() {
         this.alanlar = new ArrayList<>();
     }
-
     public boolean ekle(CalismaAlani alan) {
         if (alan == null) {
             return false;
@@ -20,7 +19,6 @@ public class CalismaAlaniRepository {
         alanlar.add(alan);
         return true;
     }
-
     public CalismaAlani idIleBul(int alanId) {
         for (int i = 0; i < alanlar.size(); i++) {
             if (alanlar.get(i).getAlanId() == alanId) {
@@ -29,7 +27,6 @@ public class CalismaAlaniRepository {
         }
         return null;
     }
-
     public boolean guncelle(int alanId, String yeniAd) {
         if (yeniAd == null || yeniAd.length() == 0) {
             return false;
@@ -42,7 +39,6 @@ public class CalismaAlaniRepository {
         }
         return false;
     }
-
     public boolean bosAlanSil(int alanId) {
         for (int i = 0; i < alanlar.size(); i++) {
             if (alanlar.get(i).getAlanId() == alanId) {
@@ -55,7 +51,6 @@ public class CalismaAlaniRepository {
         }
         return false;
     }
-
     public List<CalismaAlani> tumunuGetir() {
         return new ArrayList<>(alanlar);
     }
