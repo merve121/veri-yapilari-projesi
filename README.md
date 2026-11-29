@@ -6,7 +6,7 @@ Nisanur Sezer: CalismaAlani.java ve CalısmaAlaniYonetimi.java sınıflarının 
 
 Merve Polat: Gorev.java ,GorevYonetimi.java ve GorevRepository.java sınıflarının oluşturulup tasarlanması, görev bilgilerinin ve durumlarının yönetilmesi için gerekli değişken ve metodların yazılması. 
 
-Ali Gökhan: Uye.java, UygunlukDurumu.java ve UyeYonetimi.java sınıflarının oluşturulup tasarlanması, üye bilgilerinin ve uygunluk durumunun yönetilmesi için gerekli değişken ve metodların yazılması. ArrayList ile üyeler saklanacak, üye ekleme, silme, güncelleme, listeleme, ada ve aktif görev sayısına göre sıralama ile üye numarasına göre arama işlemleri kodlanacak. Aktif görevi olan üyenin silinmesi engellenecek, aynı numaralı üyenin tekrar eklenmesi önlenecek.
+Ali Gökhan: Uye.java, UygunlukDurumu.java, UyeRepository.java ve UyeYonetimi.java sınıflarının oluşturulması; üye bilgilerinin ve uygunluk durumunun yönetilmesi için gerekli değişken ve metotların yazılması. Hazır fonksiyon kullanılmadan UyeRepository içinde klasik dizi (Uye[]) ile üyeler saklanacak; üye ekleme, silme, güncelleme, listeleme, ada ve aktif görev sayısına göre manuel sıralama ile üye numarasına göre arama kodlanacak. Aktif görevi olan üyenin silinmesi ve aynı numaralı üyenin tekrar eklenmesi engellenecek.
 
 
 
