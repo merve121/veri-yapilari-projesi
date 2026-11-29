@@ -1,72 +1,95 @@
+
+import java.time.LocalDate;
+
 public class Gorev {
 
+    // Görevin benzersiz numarası
     private int gorevId;
+
+    // Görevin adı
     private String gorevAdi;
+
+    // Görevin açıklaması
     private String aciklama;
-    private String teslimTarihi;
+
+    // Görevin teslim tarihi
+    private LocalDate teslimTarihi;
+
+    // Görevin mevcut durumu
     private String durum;
 
-    // Constructor
+
+    // Görev oluşturmak için constructor
     public Gorev(int gorevId, String gorevAdi,
-                 String aciklama, String teslimTarihi) {
+                 String aciklama, LocalDate teslimTarihi) {
 
         this.gorevId = gorevId;
         this.gorevAdi = gorevAdi;
         this.aciklama = aciklama;
         this.teslimTarihi = teslimTarihi;
-        this.durum = "Bekliyor";
+
+        // Yeni oluşturulan görev başlangıçta bekliyor
+        this.durum = "BEKLIYOR";
     }
 
-    // Görev ID
+
+    // Görev numarasını döndürür
     public int getGorevId() {
         return gorevId;
     }
 
-    // Görev adı
+
+    // Görev adını döndürür
     public String getGorevAdi() {
         return gorevAdi;
     }
 
-    public void setGorevAdi(String gorevAdi) {
-        if (gorevAdi != null && !gorevAdi.trim().isEmpty()) {
-            this.gorevAdi = gorevAdi;
-        }
-    }
 
-    // Açıklama
+    // Görev açıklamasını döndürür
     public String getAciklama() {
         return aciklama;
     }
 
-    public void setAciklama(String aciklama) {
-        this.aciklama = aciklama;
-    }
 
-    // Teslim tarihi
-    public String getTeslimTarihi() {
+    // Teslim tarihini döndürür
+    public LocalDate getTeslimTarihi() {
         return teslimTarihi;
     }
 
-    public void setTeslimTarihi(String teslimTarihi) {
-        this.teslimTarihi = teslimTarihi;
-    }
 
-    // Görev durumu
+    // Görev durumunu döndürür
     public String getDurum() {
         return durum;
     }
 
-    public void setDurum(String durum) {
-        if (durum.equals("Bekliyor") ||
-            durum.equals("Devam Ediyor") ||
-            durum.equals("Tamamlandı")) {
 
-            this.durum = durum;
+    // Görev bilgilerini günceller
+    public void gorevBilgileriniGuncelle(
+            String yeniAd,
+            String yeniAciklama,
+            LocalDate yeniTarih) {
+
+        gorevAdi = yeniAd;
+        aciklama = yeniAciklama;
+        teslimTarihi = yeniTarih;
+    }
+
+
+    // Görevin durumunu değiştirir
+    public void durumDegistir(String yeniDurum) {
+
+        if (yeniDurum.equals("BEKLIYOR")
+                || yeniDurum.equals("DEVAM_EDIYOR")
+                || yeniDurum.equals("TAMAMLANDI")) {
+
+            durum = yeniDurum;
         }
     }
 
-    // Görev bilgilerini ekrana yazdırma
-    public void gorevBilgileriniGoster() {
+
+    // Görev bilgilerini ekrana yazdırır
+    public void bilgileriYazdir() {
+
         System.out.println("Görev ID: " + gorevId);
         System.out.println("Görev Adı: " + gorevAdi);
         System.out.println("Açıklama: " + aciklama);
