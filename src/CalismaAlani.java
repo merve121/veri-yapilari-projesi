@@ -8,11 +8,9 @@ public class CalismaAlani {
         this.alanAdi = alanAdi;
         this.uyeSayisi = 0;
     }
-
     public int getAlanId() {
         return alanId;
     }
-
     public void setAlanId(int alanId) {
         this.alanId = alanId;
     }
@@ -36,12 +34,12 @@ public class CalismaAlani {
     }
 
     public void uyeSayisiArtir() {
-        this.uyeSayisi++;
+        this.uyeSayisi = this.uyeSayisi + 1;
     }
 
     public void uyeSayisiAzalt() {
         if (this.uyeSayisi > 0) {
-            this.uyeSayisi--;
+            this.uyeSayisi = this.uyeSayisi - 1;
         }
     }
 }
