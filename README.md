@@ -1,7 +1,7 @@
 # veri-yapilari-projesi
 Veri yapıları projesi 
 ## ekip üyeleri ve iş bölümü
-Nisanur Sezer: CalismaAlani.java ve CalısmaAlaniYonetimi.java sınıflarının tasarlanması, ArrayList ile ekleme, silme ve listeleme fonksiyonlarının kodlanması.
+Nisanur Sezer: CalismaAlani.java ve CalısmaAlaniYonetimi.java çalılmaalanıReposity sınıflarının tasarlanması ve gerekli metodların yazılması.
 
 
 Merve Polat: Gorev.java ,GorevYonetimi.java ve GorevRepository.java sınıflarının oluşturulup tasarlanması, görev bilgilerinin ve durumlarının yönetilmesi için gerekli değişken ve metodların yazılması. 
