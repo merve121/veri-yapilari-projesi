@@ -1,35 +1,32 @@
-
 public class CalismaAlaniRepository {
 
     private CalismaAlani[] alanlar;
     private int elemanSayisi;
 
     public CalismaAlaniRepository() {
-        alanlar = new CalismaAlani[100];
+        alanlar = new CalismaAlani[10];
         elemanSayisi = 0;
     }
 
-    // Çalışma alanı ekleme
+    // Yeni çalışma alanı ekleme
     public boolean ekle(CalismaAlani alan) {
 
         if (alan == null) {
             return false;
         }
 
-        if (elemanSayisi >= alanlar.length) {
+        // Aynı ID daha önce eklenmiş mi?
+        if (idIleBul(alan.getAlanId()) != null) {
             return false;
         }
 
-        // Aynı ID var mı kontrol eder
-        for (int i = 0; i < elemanSayisi; i++) {
-
-            if (alanlar[i].getAlanId() == alan.getAlanId()) {
-                return false;
-            }
+        // Dizi doluysa kapasiteyi artır
+        if (elemanSayisi == alanlar.length) {
+            kapasiteArtir();
         }
 
         alanlar[elemanSayisi] = alan;
-        elemanSayisi = elemanSayisi + 1;
+        elemanSayisi++;
 
         return true;
     }
@@ -50,41 +47,39 @@ public class CalismaAlaniRepository {
     // Çalışma alanı güncelleme
     public boolean guncelle(int alanId, String yeniAd) {
 
-        if (yeniAd == null || yeniAd.length() == 0) {
+        if (yeniAd == null || yeniAd.trim().isEmpty()) {
             return false;
         }
 
-        for (int i = 0; i < elemanSayisi; i++) {
+        CalismaAlani bulunan = idIleBul(alanId);
 
-            if (alanlar[i].getAlanId() == alanId) {
-
-                alanlar[i].setAlanAdi(yeniAd);
-                return true;
-            }
+        if (bulunan == null) {
+            return false;
         }
 
-        return false;
+        bulunan.setAlanAdi(yeniAd);
+
+        return true;
     }
 
-    // Çalışma alanı silme
+    // İçerisinde üye olmayan çalışma alanını silme
     public boolean bosAlanSil(int alanId) {
 
         for (int i = 0; i < elemanSayisi; i++) {
 
             if (alanlar[i].getAlanId() == alanId) {
 
-                // İçerisinde üye varsa silinemez
                 if (alanlar[i].getUyeSayisi() > 0) {
                     return false;
                 }
 
-                // Sağdaki elemanları sola kaydırır
+                // Elemanları sola kaydır
                 for (int j = i; j < elemanSayisi - 1; j++) {
                     alanlar[j] = alanlar[j + 1];
                 }
 
                 alanlar[elemanSayisi - 1] = null;
-                elemanSayisi = elemanSayisi - 1;
+                elemanSayisi--;
 
                 return true;
             }
@@ -93,7 +88,7 @@ public class CalismaAlaniRepository {
         return false;
     }
 
-    // Kayıtlı çalışma alanlarını döndürür
+    // Bütün çalışma alanlarını getir
     public CalismaAlani[] tumunuGetir() {
 
         CalismaAlani[] liste = new CalismaAlani[elemanSayisi];
@@ -105,7 +100,21 @@ public class CalismaAlaniRepository {
         return liste;
     }
 
+    // Çalışma alanı sayısını getir
     public int getElemanSayisi() {
         return elemanSayisi;
+    }
+
+    // Dizinin kapasitesini manuel artır
+    private void kapasiteArtir() {
+
+        CalismaAlani[] yeniDizi =
+                new CalismaAlani[alanlar.length * 2];
+
+        for (int i = 0; i < elemanSayisi; i++) {
+            yeniDizi[i] = alanlar[i];
+        }
+
+        alanlar = yeniDizi;
     }
 }
