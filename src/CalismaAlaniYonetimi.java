@@ -1,6 +1,10 @@
 
 public class CalismaAlaniYonetimi {
 
+
+public class CalismaAlaniYonetimi {
+
+
     private CalismaAlaniRepository repository;
 
     public CalismaAlaniYonetimi() {
