@@ -1,49 +1,157 @@
 public class GorevRepository {
 
-    // Bağlı listenin her bir düğümünü temsil eder.
-    private class Node {
-        Gorev gorev;
-        Node sonraki;
+    // Bağlı listenin düğüm sınıfı
+    private static class GorevNode {
 
-        public Node(Gorev gorev) {
-            this.gorev = gorev;
+        Gorev veri;
+        GorevNode sonraki;
+
+        GorevNode(Gorev veri) {
+            this.veri = veri;
             this.sonraki = null;
         }
     }
 
-    // Listenin ilk elemanını gösterir.
-    private Node bas;
+    // Listenin ilk düğümü
+    private GorevNode bas;
 
-    // Listedeki görev sayısını tutar.
+    // Listedeki görev sayısı
     private int gorevSayisi;
 
-    // Constructor
     public GorevRepository() {
         bas = null;
         gorevSayisi = 0;
     }
 
-    // 1. GÖREV EKLEME
+    // Yeni görev ekleme
     public void gorevEkle(Gorev gorev) {
 
-        Node yeniNode = new Node(gorev);
+        if (gorev == null) {
+            System.out.println("Gorev bos olamaz!");
+            return;
+        }
 
-        // Liste boşsa yeni düğüm ilk düğüm olur.
+        GorevNode yeni = new GorevNode(gorev);
+
+        // Liste boşsa ilk düğüm olur
         if (bas == null) {
-            bas = yeniNode;
+            bas = yeni;
         } else {
 
-            // Listenin son düğümüne kadar ilerle.
-            Node gecici = bas;
+            // Listenin sonuna kadar ilerle
+            GorevNode gecici = bas;
 
             while (gecici.sonraki != null) {
                 gecici = gecici.sonraki;
             }
 
-            // Yeni düğümü listenin sonuna bağla.
-            gecici.sonraki = yeniNode;
+            // Yeni düğümü sona bağla
+            gecici.sonraki = yeni;
         }
 
         gorevSayisi++;
+        System.out.println("Gorev eklendi.");
     }
 
+    // ID ile görev arama
+    public Gorev gorevBul(int arananId) {
+
+        GorevNode gecici = bas;
+
+        while (gecici != null) {
+
+            if (gecici.veri.getGorevId() == arananId) {
+                return gecici.veri;
+            }
+
+            gecici = gecici.sonraki;
+        }
+
+        return null;
+    }
+
+    // ID ile görev silme
+    public boolean gorevSil(int silinecekId) {
+
+        if (bas == null) {
+            return false;
+        }
+
+        // İlk düğüm silinecekse
+        if (bas.veri.getGorevId() == silinecekId) {
+
+            bas = bas.sonraki;
+            gorevSayisi--;
+
+            return true;
+        }
+
+        GorevNode onceki = bas;
+        GorevNode gecici = bas.sonraki;
+
+        while (gecici != null) {
+
+            if (gecici.veri.getGorevId() == silinecekId) {
+
+                onceki.sonraki = gecici.sonraki;
+                gorevSayisi--;
+
+                return true;
+            }
+
+            onceki = gecici;
+            gecici = gecici.sonraki;
+        }
+
+        return false;
+    }
+
+    // Görev bilgilerini güncelleme
+    public boolean gorevGuncelle(int id, String ad,
+                                 String aciklama,
+                                 int gun, int ay, int yil) {
+
+        Gorev bulunan = gorevBul(id);
+
+        if (bulunan == null) {
+            return false;
+        }
+
+        bulunan.gorevBilgileriniGuncelle(
+                ad, aciklama, gun, ay, yil
+        );
+
+        return true;
+    }
+
+    // Bütün görevleri listeleme
+    public void gorevleriGetir() {
+
+        if (bas == null) {
+            System.out.println("Listelenecek gorev yok.");
+            return;
+        }
+
+        GorevNode gecici = bas;
+
+        while (gecici != null) {
+
+            gecici.veri.bilgileriYazdir();
+
+            System.out.println("----------------");
+
+            gecici = gecici.sonraki;
+        }
+    }
+
+    // Görev sayısını döndürür
+    public int getGorevSayisi() {
+        return gorevSayisi;
+    }
+
+    // Service sınıfının bağlı liste üzerinde sıralama
+    // yapabilmesi için başlangıç düğümünü verir.
+    GorevNode getBas() {
+        return bas;
+    }
+}
