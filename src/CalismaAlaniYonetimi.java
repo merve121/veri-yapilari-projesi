@@ -1,3 +1,4 @@
+
 public class CalismaAlaniYonetimi {
 
     private CalismaAlaniRepository repository;
@@ -96,6 +97,11 @@ public class CalismaAlaniYonetimi {
         }
     }
 
+    // Arayüz için çalışma alanlarını dizi olarak döndürme
+    public CalismaAlani[] calismaAlanlariniGetir() {
+        return repository.tumunuGetir();
+    }
+
     // Metnin boş olup olmadığını manuel kontrol et
     private boolean metinBosMu(String metin) {
 
@@ -117,3 +123,4 @@ public class CalismaAlaniYonetimi {
         return true;
     }
 }
+
