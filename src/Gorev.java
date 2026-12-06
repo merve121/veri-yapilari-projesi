@@ -1,4 +1,3 @@
-
 public class Gorev {
 
     // Görevin benzersiz numarası
@@ -21,6 +20,9 @@ public class Gorev {
     // 2 = Tamamlandı
     private int durum;
 
+    // Görevden sorumlu üye
+    private Uye sorumluUye;
+
 
     // Constructor
     // Yeni görev oluşturulurken çalışır
@@ -38,6 +40,9 @@ public class Gorev {
 
         // Her yeni görev başlangıçta bekliyor
         this.durum = 0;
+
+        // Başlangıçta görev henüz kimseye atanmamış
+        this.sorumluUye = null;
     }
 
 
@@ -80,6 +85,18 @@ public class Gorev {
     // Görev durumunu getirir
     public int getDurum() {
         return durum;
+    }
+
+
+    // Görevin sorumlu üyesini getirir
+    public Uye getSorumluUye() {
+        return sorumluUye;
+    }
+
+
+    // Göreve sorumlu üye atar
+    public void setSorumluUye(Uye sorumluUye) {
+        this.sorumluUye = sorumluUye;
     }
 
 
