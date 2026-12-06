@@ -10,7 +10,9 @@ Ali Gökhan: Uye.java, UygunlukDurumu.java, UyeRepository.java ve UyeYonetimi.ja
 
 
 
-Derviş Sarıkaya : GorevAtamaServisi.java ve main.java sınıflarının oluşturulup tasarlanması ,  yeni görev iççin uygun üyeleri belirleme , aktif görev sayısı en az üyeyi belirleyip kullanıcı onayıyla görev atamasının gerçeklemesi , görev ataması silme, görev sorumlusu değiştiğinde eski üyenin görev sayısını azaltma ve yeni üyenin görev sayısını arttırma , uygun üyeleri sorgulama gibi metodların yazılması. 
+
+Derviş Sarıkaya : GorevAtamaServisi.java ve main.java sınıflarının oluşturulup tasarlanması ,  yeni görev için uygun üyeleri belirleme , aktif görev sayısı en az üyeyi belirleyip kullanıcı onayıyla görev atamasının gerçeklemesi , görev ataması silme, görev sorumlusu değiştiğinde eski üyenin görev sayısını azaltma ve yeni üyenin görev sayısını arttırma , uygun üyeleri sorgulama gibi metodların yazılması. 
+
 
 
 
