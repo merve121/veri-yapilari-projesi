@@ -1,7 +1,3 @@
-
-public class CalismaAlaniYonetimi {
-
-
 public class CalismaAlaniYonetimi {
 
 
