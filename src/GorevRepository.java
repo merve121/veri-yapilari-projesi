@@ -33,19 +33,16 @@ public class GorevRepository {
 
         GorevNode yeni = new GorevNode(gorev);
 
-        // Liste boşsa ilk düğüm olur
         if (bas == null) {
             bas = yeni;
         } else {
 
-            // Listenin sonuna kadar ilerle
             GorevNode gecici = bas;
 
             while (gecici.sonraki != null) {
                 gecici = gecici.sonraki;
             }
 
-            // Yeni düğümü sona bağla
             gecici.sonraki = yeni;
         }
 
@@ -77,7 +74,17 @@ public class GorevRepository {
             return false;
         }
 
-        // İlk düğüm silinecekse
+        Gorev bulunan = gorevBul(silinecekId);
+
+        if (bulunan == null) {
+            return false;
+        }
+
+        // Görev bir üyeye atanmışsa önce atama kaldırılmalı
+        if (bulunan.getSorumluUye() != null) {
+            return false;
+        }
+
         if (bas.veri.getGorevId() == silinecekId) {
 
             bas = bas.sonraki;
@@ -149,8 +156,7 @@ public class GorevRepository {
         return gorevSayisi;
     }
 
-    // Service sınıfının bağlı liste üzerinde sıralama
-    // yapabilmesi için başlangıç düğümünü verir.
+    // Listenin başlangıç düğümünü verir
     GorevNode getBas() {
         return bas;
     }
