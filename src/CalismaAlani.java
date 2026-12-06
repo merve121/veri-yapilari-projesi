@@ -1,3 +1,4 @@
+
 public class CalismaAlani {
 
     private int alanId;
@@ -7,11 +8,15 @@ public class CalismaAlani {
     public CalismaAlani(int alanId, String alanAdi) {
 
         if (alanId <= 0) {
-            throw new IllegalArgumentException("Alan ID pozitif olmalidir!");
+            throw new IllegalArgumentException(
+                "Alan ID pozitif olmalidir!"
+            );
         }
 
-        if (alanAdi == null || alanAdi.trim().isEmpty()) {
-            throw new IllegalArgumentException("Alan adi bos olamaz!");
+        if (metinBosMu(alanAdi)) {
+            throw new IllegalArgumentException(
+                "Alan adi bos olamaz!"
+            );
         }
 
         this.alanId = alanId;
@@ -34,7 +39,7 @@ public class CalismaAlani {
     }
 
     public void setAlanAdi(String alanAdi) {
-        if (alanAdi != null && !alanAdi.trim().isEmpty()) {
+        if (!metinBosMu(alanAdi)) {
             this.alanAdi = alanAdi;
         }
     }
@@ -58,5 +63,28 @@ public class CalismaAlani {
             uyeSayisi = uyeSayisi - 1;
         }
     }
+
+    private boolean metinBosMu(String metin) {
+
+        if (metin == null || metin.length() == 0) {
+            return true;
+        }
+
+        for (int i = 0; i < metin.length(); i++) {
+
+            char karakter = metin.charAt(i);
+
+            if (karakter != ' ' &&
+                karakter != '\t' &&
+                karakter != '\n' &&
+                karakter != '\r') {
+
+                return false;
+            }
+        }
+
+        return true;
+    }
 }
+
 
