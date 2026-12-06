@@ -1,9 +1,9 @@
+
 public class GorevYonetimService {
 
     private GorevRepository repository;
     private GorevAtamaServisi atamaServisi;
 
-    // Constructor
     public GorevYonetimService(
             GorevRepository repository,
             GorevAtamaServisi atamaServisi) {
@@ -12,7 +12,6 @@ public class GorevYonetimService {
         this.atamaServisi = atamaServisi;
     }
 
-    // Görev ekleme
     public boolean gorevEkle(Gorev gorev) {
 
         if (gorev == null) {
@@ -29,7 +28,6 @@ public class GorevYonetimService {
         return true;
     }
 
-    // Görev silme
     public boolean gorevSil(int id) {
 
         boolean sonuc = repository.gorevSil(id);
@@ -43,28 +41,20 @@ public class GorevYonetimService {
         return sonuc;
     }
 
-    // Görev arama
     public Gorev gorevAra(int id) {
-
         return repository.gorevBul(id);
     }
 
-    // Görev bilgilerini güncelleme
     public boolean gorevBilgileriniGuncelle(
             int id, String ad, String aciklama,
             int gun, int ay, int yil) {
 
         Gorev bulunan = repository.gorevBul(id);
 
-        if (bulunan == null) {
+        if (bulunan == null || ad == null || aciklama == null) {
             return false;
         }
 
-        if (ad == null || aciklama == null) {
-            return false;
-        }
-
-        // Güncelleme öncesindeki bilgileri kontrol et
         int eskiGun = bulunan.getGun();
         int eskiAy = bulunan.getAy();
         int eskiYil = bulunan.getYil();
@@ -76,12 +66,11 @@ public class GorevYonetimService {
                 ad, aciklama, gun, ay, yil
         );
 
-        // Bilgiler değişmediyse geçersiz giriş olabilir
         if (bulunan.getGun() == eskiGun &&
             bulunan.getAy() == eskiAy &&
             bulunan.getYil() == eskiYil &&
-            bulunan.getGorevAdi().equals(eskiAd) &&
-            bulunan.getAciklama().equals(eskiAciklama)) {
+            metinEsitMi(bulunan.getGorevAdi(), eskiAd) &&
+            metinEsitMi(bulunan.getAciklama(), eskiAciklama)) {
 
             return false;
         }
@@ -89,7 +78,6 @@ public class GorevYonetimService {
         return true;
     }
 
-    // Görev durumunu değiştirme
     public boolean durumGuncelle(int id, int yeniDurum) {
 
         if (yeniDurum < 0 || yeniDurum > 2) {
@@ -102,12 +90,10 @@ public class GorevYonetimService {
             return false;
         }
 
-        // Tamamlanmış görev tekrar aktif hale getirilemez
         if (bulunan.getDurum() == 2 && yeniDurum != 2) {
             return false;
         }
 
-        // Görev ilk kez tamamlanıyorsa atamasını kaldır
         if (yeniDurum == 2 && bulunan.getDurum() != 2) {
 
             if (atamaServisi != null) {
@@ -120,13 +106,10 @@ public class GorevYonetimService {
         return true;
     }
 
-    // Bütün görevleri listeleme
     public void gorevleriListele() {
-
         repository.gorevleriGetir();
     }
 
-    // Belirli durumdaki görevleri listeleme
     public void durumaGoreListele(int arananDurum) {
 
         if (arananDurum < 0 || arananDurum > 2) {
@@ -140,9 +123,7 @@ public class GorevYonetimService {
         while (gecici != null) {
 
             if (gecici.veri.getDurum() == arananDurum) {
-
                 gecici.veri.bilgileriYazdir();
-
                 System.out.println("----------------");
             }
 
@@ -150,7 +131,6 @@ public class GorevYonetimService {
         }
     }
 
-    // Teslim tarihine göre sıralama
     public void teslimTarihineGoreSirala() {
 
         GorevRepository.GorevNode ilk =
@@ -189,33 +169,37 @@ public class GorevYonetimService {
         System.out.println("Gorevler tarihe gore siralandi.");
     }
 
-    // İki görevin teslim tarihini karşılaştırır
     private int tarihKarsilastir(Gorev a, Gorev b) {
 
-        if (a.getYil() > b.getYil()) {
-            return 1;
-        }
+        if (a.getYil() > b.getYil()) return 1;
+        if (a.getYil() < b.getYil()) return -1;
 
-        if (a.getYil() < b.getYil()) {
-            return -1;
-        }
+        if (a.getAy() > b.getAy()) return 1;
+        if (a.getAy() < b.getAy()) return -1;
 
-        if (a.getAy() > b.getAy()) {
-            return 1;
-        }
-
-        if (a.getAy() < b.getAy()) {
-            return -1;
-        }
-
-        if (a.getGun() > b.getGun()) {
-            return 1;
-        }
-
-        if (a.getGun() < b.getGun()) {
-            return -1;
-        }
+        if (a.getGun() > b.getGun()) return 1;
+        if (a.getGun() < b.getGun()) return -1;
 
         return 0;
+    }
+
+    private boolean metinEsitMi(String metin1, String metin2) {
+
+        if (metin1 == null || metin2 == null) {
+            return metin1 == metin2;
+        }
+
+        if (metin1.length() != metin2.length()) {
+            return false;
+        }
+
+        for (int i = 0; i < metin1.length(); i++) {
+
+            if (metin1.charAt(i) != metin2.charAt(i)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 }
