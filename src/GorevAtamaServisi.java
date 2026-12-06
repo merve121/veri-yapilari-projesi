@@ -1,4 +1,3 @@
-
 public class GorevAtamaServisi {
 
     // Görev atamalarını tutan bağlı liste düğümü
@@ -15,24 +14,20 @@ public class GorevAtamaServisi {
         }
     }
 
-    // Bağlı listenin başlangıcı
     private AtamaNode bas;
 
-    // Diğer sınıflarla bağlantı
     private GorevRepository gorevRepository;
     private UyeYonetimi uyeYonetimi;
 
     // Bir üyenin alabileceği en fazla aktif görev
     private final int LIMIT = 3;
 
-    // Constructor
     public GorevAtamaServisi(
             GorevRepository gorevRepository,
             UyeYonetimi uyeYonetimi) {
 
         this.gorevRepository = gorevRepository;
         this.uyeYonetimi = uyeYonetimi;
-
         bas = null;
     }
 
@@ -67,7 +62,6 @@ public class GorevAtamaServisi {
         }
 
         Uye[] uyeler = uyeYonetimi.uyeleriListele();
-
         Uye secilenUye = null;
 
         for (int i = 0; i < uyeler.length; i++) {
@@ -122,10 +116,8 @@ public class GorevAtamaServisi {
             return false;
         }
 
-        // Yeni atama düğümü oluşturulur
         AtamaNode yeni = new AtamaNode(gorev, uye);
 
-        // Bağlı listeye ekleme
         if (bas == null) {
 
             bas = yeni;
@@ -141,10 +133,7 @@ public class GorevAtamaServisi {
             gecici.sonraki = yeni;
         }
 
-        // Görevin sorumlu üyesini belirle
         gorev.setSorumluUye(uye);
-
-        // Üyenin aktif görev sayısını artır
         uye.gorevArttir();
 
         return true;
@@ -160,13 +149,9 @@ public class GorevAtamaServisi {
 
             if (gecici.gorev.getGorevId() == gorevId) {
 
-                // Üyenin görev sayısını azalt
                 gecici.uye.gorevAzalt();
-
-                // Görevin sorumlusunu kaldır
                 gecici.gorev.setSorumluUye(null);
 
-                // İlk düğüm siliniyorsa
                 if (onceki == null) {
                     bas = gecici.sonraki;
                 } else {
@@ -193,6 +178,11 @@ public class GorevAtamaServisi {
         while (gecici != null) {
 
             if (gecici.gorev.getGorevId() == gorevId) {
+
+                // Tamamlanmış görev yeniden atanamaz
+                if (gecici.gorev.getDurum() == 2) {
+                    return false;
+                }
 
                 Uye yeniUye =
                     uyeYonetimi.uyeNoIleAra(yeniUyeNo);
@@ -222,8 +212,6 @@ public class GorevAtamaServisi {
 
                 // Atama kaydını değiştir
                 gecici.uye = yeniUye;
-
-                // Görevdeki sorumlu üyeyi değiştir
                 gecici.gorev.setSorumluUye(yeniUye);
 
                 return true;
@@ -242,7 +230,6 @@ public class GorevAtamaServisi {
 
         int sayac = 0;
 
-        // Önce uygun üye sayısını bul
         for (int i = 0; i < uyeler.length; i++) {
 
             if (uyeler[i] != null &&
@@ -253,9 +240,7 @@ public class GorevAtamaServisi {
             }
         }
 
-        // Uygun üyeler için dizi oluştur
         Uye[] sonuc = new Uye[sayac];
-
         int indeks = 0;
 
         for (int i = 0; i < uyeler.length; i++) {
