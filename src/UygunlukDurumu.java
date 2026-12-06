@@ -1,6 +1,4 @@
-   
-
-   public enum UygunlukDurumu {
-       UYGUN,
-       UYGUN_DEGIL
-   }
+public enum UygunlukDurumu {
+    UYGUN,
+    UYGUN_DEGIL
+}

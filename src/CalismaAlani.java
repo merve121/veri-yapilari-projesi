@@ -1,4 +1,3 @@
-
 public class CalismaAlani {
 
     private int alanId;
@@ -50,3 +49,4 @@ public class CalismaAlani {
         }
     }
 }
+
