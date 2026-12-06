@@ -1,7 +1,7 @@
 public class GorevRepository {
 
     // Bağlı listenin düğüm sınıfı
-    private static class GorevNode {
+    static class GorevNode {
 
         Gorev veri;
         GorevNode sonraki;
