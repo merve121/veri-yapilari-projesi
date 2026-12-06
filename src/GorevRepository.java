@@ -31,18 +31,27 @@ public class GorevRepository {
             return;
         }
 
+        // Aynı ID ile daha önce görev eklenmiş mi?
+        if (gorevBul(gorev.getGorevId()) != null) {
+            System.out.println("Bu ID ile zaten bir görev var!");
+            return;
+        }
+
         GorevNode yeni = new GorevNode(gorev);
 
+        // Liste boşsa yeni düğüm ilk düğüm olur
         if (bas == null) {
             bas = yeni;
         } else {
 
+            // Listenin sonuna kadar ilerle
             GorevNode gecici = bas;
 
             while (gecici.sonraki != null) {
                 gecici = gecici.sonraki;
             }
 
+            // Yeni düğümü listenin sonuna ekle
             gecici.sonraki = yeni;
         }
 
@@ -85,6 +94,7 @@ public class GorevRepository {
             return false;
         }
 
+        // Silinecek görev ilk düğümse
         if (bas.veri.getGorevId() == silinecekId) {
 
             bas = bas.sonraki;
@@ -93,6 +103,7 @@ public class GorevRepository {
             return true;
         }
 
+        // Silinecek düğümü bul
         GorevNode onceki = bas;
         GorevNode gecici = bas.sonraki;
 
