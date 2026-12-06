@@ -1,10 +1,16 @@
+
 public class GorevYonetimService {
 
     private GorevRepository repository;
+    private GorevAtamaServisi atamaServisi;
 
     // Constructor
-    public GorevYonetimService(GorevRepository repository) {
+    public GorevYonetimService(
+            GorevRepository repository,
+            GorevAtamaServisi atamaServisi) {
+
         this.repository = repository;
+        this.atamaServisi = atamaServisi;
     }
 
     // Görev ekleme
@@ -66,6 +72,11 @@ public class GorevYonetimService {
 
         if (bulunan == null) {
             return false;
+        }
+
+        // Görev tamamlandıysa atamasını kaldır
+        if (yeniDurum == 2 && bulunan.getDurum() != 2) {
+            atamaServisi.gorevAtamasiniSil(id);
         }
 
         bulunan.durumDegistir(yeniDurum);
