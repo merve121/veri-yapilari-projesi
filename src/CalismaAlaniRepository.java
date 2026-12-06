@@ -47,7 +47,7 @@ public class CalismaAlaniRepository {
     // Çalışma alanı güncelleme
     public boolean guncelle(int alanId, String yeniAd) {
 
-        if (yeniAd == null || yeniAd.trim().isEmpty()) {
+        if (metinBosMu(yeniAd)) {
             return false;
         }
 
@@ -69,11 +69,12 @@ public class CalismaAlaniRepository {
 
             if (alanlar[i].getAlanId() == alanId) {
 
+                // İçerisinde üye varsa silinemez
                 if (alanlar[i].getUyeSayisi() > 0) {
                     return false;
                 }
 
-                // Elemanları sola kaydır
+                // Sağdaki elemanları sola kaydır
                 for (int j = i; j < elemanSayisi - 1; j++) {
                     alanlar[j] = alanlar[j + 1];
                 }
@@ -116,5 +117,22 @@ public class CalismaAlaniRepository {
         }
 
         alanlar = yeniDizi;
+    }
+
+    // Metnin boş olup olmadığını manuel kontrol et
+    private boolean metinBosMu(String metin) {
+
+        if (metin == null || metin.length() == 0) {
+            return true;
+        }
+
+        for (int i = 0; i < metin.length(); i++) {
+
+            if (metin.charAt(i) != ' ') {
+                return false;
+            }
+        }
+
+        return true;
     }
 }
