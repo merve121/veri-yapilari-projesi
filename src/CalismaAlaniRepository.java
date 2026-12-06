@@ -20,7 +20,11 @@ public class CalismaAlaniRepository {
             return false;
         }
 
-        // Dizi doluysa kapasiteyi artır
+        // Aynı isimde çalışma alanı var mı?
+        if (adaGoreBul(alan.getAlanAdi()) != null) {
+            return false;
+        }
+
         if (elemanSayisi == alanlar.length) {
             kapasiteArtir();
         }
@@ -44,6 +48,25 @@ public class CalismaAlaniRepository {
         return null;
     }
 
+    // İsim ile çalışma alanı arama
+    public CalismaAlani adaGoreBul(String alanAdi) {
+
+        if (metinBosMu(alanAdi)) {
+            return null;
+        }
+
+        for (int i = 0; i < elemanSayisi; i++) {
+
+            if (metinEsitMiIgnoreCase(
+                    alanlar[i].getAlanAdi(), alanAdi)) {
+
+                return alanlar[i];
+            }
+        }
+
+        return null;
+    }
+
     // Çalışma alanı güncelleme
     public boolean guncelle(int alanId, String yeniAd) {
 
@@ -54,6 +77,13 @@ public class CalismaAlaniRepository {
         CalismaAlani bulunan = idIleBul(alanId);
 
         if (bulunan == null) {
+            return false;
+        }
+
+        // Başka bir çalışma alanında aynı isim var mı?
+        CalismaAlani ayniAd = adaGoreBul(yeniAd);
+
+        if (ayniAd != null && ayniAd != bulunan) {
             return false;
         }
 
@@ -69,12 +99,11 @@ public class CalismaAlaniRepository {
 
             if (alanlar[i].getAlanId() == alanId) {
 
-                // İçerisinde üye varsa silinemez
                 if (alanlar[i].getUyeSayisi() > 0) {
                     return false;
                 }
 
-                // Sağdaki elemanları sola kaydır
+                // Elemanları sola kaydır
                 for (int j = i; j < elemanSayisi - 1; j++) {
                     alanlar[j] = alanlar[j + 1];
                 }
@@ -92,7 +121,8 @@ public class CalismaAlaniRepository {
     // Bütün çalışma alanlarını getir
     public CalismaAlani[] tumunuGetir() {
 
-        CalismaAlani[] liste = new CalismaAlani[elemanSayisi];
+        CalismaAlani[] liste =
+                new CalismaAlani[elemanSayisi];
 
         for (int i = 0; i < elemanSayisi; i++) {
             liste[i] = alanlar[i];
@@ -119,7 +149,7 @@ public class CalismaAlaniRepository {
         alanlar = yeniDizi;
     }
 
-    // Metnin boş olup olmadığını manuel kontrol et
+    // Metnin boş olup olmadığını kontrol et
     private boolean metinBosMu(String metin) {
 
         if (metin == null || metin.length() == 0) {
@@ -128,11 +158,57 @@ public class CalismaAlaniRepository {
 
         for (int i = 0; i < metin.length(); i++) {
 
-            if (metin.charAt(i) != ' ') {
+            char c = metin.charAt(i);
+
+            if (c != ' ' && c != '\t' &&
+                c != '\n' && c != '\r') {
+
                 return false;
             }
         }
 
         return true;
+    }
+
+    // İki metni büyük-küçük harf duyarsız karşılaştır
+    private boolean metinEsitMiIgnoreCase(
+            String s1, String s2) {
+
+        if (s1 == null || s2 == null) {
+            return false;
+        }
+
+        if (s1.length() != s2.length()) {
+            return false;
+        }
+
+        for (int i = 0; i < s1.length(); i++) {
+
+            if (kucukHarfeCevir(s1.charAt(i)) !=
+                kucukHarfeCevir(s2.charAt(i))) {
+
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    // Türkçe karakterleri küçük harfe çevir
+    private char kucukHarfeCevir(char c) {
+
+        if (c == 'İ') return 'i';
+        if (c == 'I') return 'ı';
+        if (c == 'Ç') return 'ç';
+        if (c == 'Ğ') return 'ğ';
+        if (c == 'Ö') return 'ö';
+        if (c == 'Ş') return 'ş';
+        if (c == 'Ü') return 'ü';
+
+        if (c >= 'A' && c <= 'Z') {
+            return (char) (c + 32);
+        }
+
+        return c;
     }
 }
