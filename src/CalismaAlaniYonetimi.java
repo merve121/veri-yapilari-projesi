@@ -13,33 +13,41 @@ public class CalismaAlaniYonetimi {
             return false;
         }
 
-        CalismaAlani yeniAlan = new CalismaAlani(alanId, alanAdi);
+        CalismaAlani yeniAlan =
+                new CalismaAlani(alanId, alanAdi);
 
         return repository.ekle(yeniAlan);
     }
 
     // Çalışma alanı silme
     public boolean calismaAlaniSil(int alanId) {
-
         return repository.bosAlanSil(alanId);
     }
 
     // Çalışma alanı güncelleme
-    public boolean calismaAlaniGuncelle(int alanId, String yeniAd) {
+    public boolean calismaAlaniGuncelle(
+            int alanId, String yeniAd) {
 
         return repository.guncelle(alanId, yeniAd);
     }
 
     // ID ile çalışma alanı arama
     public CalismaAlani calismaAlaniAra(int alanId) {
-
         return repository.idIleBul(alanId);
+    }
+
+    // İsim ile çalışma alanı arama
+    public CalismaAlani calismaAlaniAdinaGoreAra(
+            String alanAdi) {
+
+        return repository.adaGoreBul(alanAdi);
     }
 
     // Çalışma alanındaki üye sayısını artırma
     public boolean uyeSayisiArtir(int alanId) {
 
-        CalismaAlani alan = repository.idIleBul(alanId);
+        CalismaAlani alan =
+                repository.idIleBul(alanId);
 
         if (alan == null) {
             return false;
@@ -53,7 +61,8 @@ public class CalismaAlaniYonetimi {
     // Çalışma alanındaki üye sayısını azaltma
     public boolean uyeSayisiAzalt(int alanId) {
 
-        CalismaAlani alan = repository.idIleBul(alanId);
+        CalismaAlani alan =
+                repository.idIleBul(alanId);
 
         if (alan == null || alan.getUyeSayisi() == 0) {
             return false;
@@ -67,10 +76,12 @@ public class CalismaAlaniYonetimi {
     // Çalışma alanlarını listeleme
     public void calismaAlanlariniListele() {
 
-        CalismaAlani[] liste = repository.tumunuGetir();
+        CalismaAlani[] liste =
+                repository.tumunuGetir();
 
         if (liste.length == 0) {
-            System.out.println("Listelenecek calisma alani yok.");
+            System.out.println(
+                    "Listelenecek calisma alani yok.");
             return;
         }
 
@@ -79,7 +90,8 @@ public class CalismaAlaniYonetimi {
             System.out.println(
                 "ID: " + liste[i].getAlanId()
                 + " | Ad: " + liste[i].getAlanAdi()
-                + " | Uye Sayisi: " + liste[i].getUyeSayisi()
+                + " | Uye Sayisi: "
+                + liste[i].getUyeSayisi()
             );
         }
     }
@@ -93,7 +105,11 @@ public class CalismaAlaniYonetimi {
 
         for (int i = 0; i < metin.length(); i++) {
 
-            if (metin.charAt(i) != ' ') {
+            char c = metin.charAt(i);
+
+            if (c != ' ' && c != '\t' &&
+                c != '\n' && c != '\r') {
+
                 return false;
             }
         }
