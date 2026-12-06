@@ -6,9 +6,10 @@ public class CalismaAlaniYonetimi {
         repository = new CalismaAlaniRepository();
     }
 
+    // Yeni çalışma alanı ekleme
     public boolean calismaAlaniEkle(int alanId, String alanAdi) {
 
-        if (alanId <= 0 || alanAdi == null || alanAdi.length() == 0) {
+        if (alanId <= 0 || metinBosMu(alanAdi)) {
             return false;
         }
 
@@ -17,18 +18,53 @@ public class CalismaAlaniYonetimi {
         return repository.ekle(yeniAlan);
     }
 
+    // Çalışma alanı silme
     public boolean calismaAlaniSil(int alanId) {
+
         return repository.bosAlanSil(alanId);
     }
 
+    // Çalışma alanı güncelleme
     public boolean calismaAlaniGuncelle(int alanId, String yeniAd) {
+
         return repository.guncelle(alanId, yeniAd);
     }
 
+    // ID ile çalışma alanı arama
     public CalismaAlani calismaAlaniAra(int alanId) {
+
         return repository.idIleBul(alanId);
     }
 
+    // Çalışma alanındaki üye sayısını artırma
+    public boolean uyeSayisiArtir(int alanId) {
+
+        CalismaAlani alan = repository.idIleBul(alanId);
+
+        if (alan == null) {
+            return false;
+        }
+
+        alan.uyeSayisiArtir();
+
+        return true;
+    }
+
+    // Çalışma alanındaki üye sayısını azaltma
+    public boolean uyeSayisiAzalt(int alanId) {
+
+        CalismaAlani alan = repository.idIleBul(alanId);
+
+        if (alan == null || alan.getUyeSayisi() == 0) {
+            return false;
+        }
+
+        alan.uyeSayisiAzalt();
+
+        return true;
+    }
+
+    // Çalışma alanlarını listeleme
     public void calismaAlanlariniListele() {
 
         CalismaAlani[] liste = repository.tumunuGetir();
@@ -46,5 +82,22 @@ public class CalismaAlaniYonetimi {
                 + " | Uye Sayisi: " + liste[i].getUyeSayisi()
             );
         }
+    }
+
+    // Metnin boş olup olmadığını manuel kontrol et
+    private boolean metinBosMu(String metin) {
+
+        if (metin == null || metin.length() == 0) {
+            return true;
+        }
+
+        for (int i = 0; i < metin.length(); i++) {
+
+            if (metin.charAt(i) != ' ') {
+                return false;
+            }
+        }
+
+        return true;
     }
 }
