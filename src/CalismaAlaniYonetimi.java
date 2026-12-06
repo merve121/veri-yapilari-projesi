@@ -1,4 +1,9 @@
+
 public class CalismaAlaniYonetimi {
+
+
+public class CalismaAlaniYonetimi {
+
 
     private CalismaAlaniRepository repository;
 
