@@ -1,4 +1,3 @@
-
 public class GorevYonetimService {
 
     private GorevRepository repository;
@@ -20,7 +19,6 @@ public class GorevYonetimService {
             return false;
         }
 
-        // Aynı ID'ye sahip görev var mı?
         if (repository.gorevBul(gorev.getGorevId()) != null) {
             System.out.println("Bu ID zaten kullaniliyor!");
             return false;
@@ -39,7 +37,7 @@ public class GorevYonetimService {
         if (sonuc) {
             System.out.println("Gorev silindi.");
         } else {
-            System.out.println("Gorev bulunamadi.");
+            System.out.println("Gorev silinemedi veya bulunamadi.");
         }
 
         return sonuc;
@@ -56,9 +54,39 @@ public class GorevYonetimService {
             int id, String ad, String aciklama,
             int gun, int ay, int yil) {
 
-        return repository.gorevGuncelle(
-                id, ad, aciklama, gun, ay, yil
+        Gorev bulunan = repository.gorevBul(id);
+
+        if (bulunan == null) {
+            return false;
+        }
+
+        if (ad == null || aciklama == null) {
+            return false;
+        }
+
+        // Güncelleme öncesindeki bilgileri kontrol et
+        int eskiGun = bulunan.getGun();
+        int eskiAy = bulunan.getAy();
+        int eskiYil = bulunan.getYil();
+
+        String eskiAd = bulunan.getGorevAdi();
+        String eskiAciklama = bulunan.getAciklama();
+
+        bulunan.gorevBilgileriniGuncelle(
+                ad, aciklama, gun, ay, yil
         );
+
+        // Bilgiler değişmediyse geçersiz giriş olabilir
+        if (bulunan.getGun() == eskiGun &&
+            bulunan.getAy() == eskiAy &&
+            bulunan.getYil() == eskiYil &&
+            bulunan.getGorevAdi().equals(eskiAd) &&
+            bulunan.getAciklama().equals(eskiAciklama)) {
+
+            return false;
+        }
+
+        return true;
     }
 
     // Görev durumunu değiştirme
@@ -74,9 +102,17 @@ public class GorevYonetimService {
             return false;
         }
 
-        // Görev tamamlandıysa atamasını kaldır
+        // Tamamlanmış görev tekrar aktif hale getirilemez
+        if (bulunan.getDurum() == 2 && yeniDurum != 2) {
+            return false;
+        }
+
+        // Görev ilk kez tamamlanıyorsa atamasını kaldır
         if (yeniDurum == 2 && bulunan.getDurum() != 2) {
-            atamaServisi.gorevAtamasiniSil(id);
+
+            if (atamaServisi != null) {
+                atamaServisi.gorevAtamasiniSil(id);
+            }
         }
 
         bulunan.durumDegistir(yeniDurum);
@@ -126,7 +162,6 @@ public class GorevYonetimService {
 
         boolean degisimYapildi;
 
-        // Bubble Sort algoritması
         do {
 
             degisimYapildi = false;
@@ -138,10 +173,8 @@ public class GorevYonetimService {
                 Gorev gorev1 = gecici.veri;
                 Gorev gorev2 = gecici.sonraki.veri;
 
-                // Tarih karşılaştırması
                 if (tarihKarsilastir(gorev1, gorev2) > 0) {
 
-                    // Görev verilerini yer değiştir
                     gecici.veri = gorev2;
                     gecici.sonraki.veri = gorev1;
 
