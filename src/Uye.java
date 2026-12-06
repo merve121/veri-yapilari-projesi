@@ -1,4 +1,6 @@
+
 public class Uye {
+
     private int uyeNo;
     private String adSoyad;
     private String bolum;
@@ -6,6 +8,7 @@ public class Uye {
     private UygunlukDurumu uygunlukDurumu;
     private int aktifGorevSayisi;
 
+    // Constructor
     public Uye(int uyeNo, String adSoyad) {
         this.uyeNo = uyeNo;
         this.adSoyad = adSoyad;
@@ -15,7 +18,10 @@ public class Uye {
         this.aktifGorevSayisi = 0;
     }
 
-    public Uye(int uyeNo, String adSoyad, String bolum, String calismaAlani) {
+    // Ayrıntılı constructor
+    public Uye(int uyeNo, String adSoyad,
+               String bolum, String calismaAlani) {
+
         this.uyeNo = uyeNo;
         this.adSoyad = adSoyad;
         this.bolum = bolum;
@@ -64,8 +70,9 @@ public class Uye {
         this.uygunlukDurumu = uygunlukDurumu;
     }
 
+    // Üyenin görev almaya uygun olup olmadığını kontrol eder
     public boolean isUygun() {
-        return this.uygunlukDurumu == UygunlukDurumu.UYGUN;
+        return uygunlukDurumu == UygunlukDurumu.UYGUN;
     }
 
     public int getAktifGorevSayisi() {
@@ -78,33 +85,16 @@ public class Uye {
         }
     }
 
-    // Görev atama modülü (Deniz) için görev sayacı metotları
+    // Üyenin aktif görev sayısını artırır
     public void gorevArttir() {
-        this.aktifGorevSayisi++;
+        aktifGorevSayisi = aktifGorevSayisi + 1;
     }
 
+    // Üyenin aktif görev sayısını azaltır
     public void gorevAzalt() {
-        if (this.aktifGorevSayisi > 0) {
-            this.aktifGorevSayisi--;
+        if (aktifGorevSayisi > 0) {
+            aktifGorevSayisi = aktifGorevSayisi - 1;
         }
     }
-
-    public void aktifGorevArtir() {
-        gorevArttir();
-    }
-
-    public void aktifGorevAzalt() {
-        gorevAzalt();
-    }
-
-    @Override
-    public String toString() {
-        String durumMetni = (uygunlukDurumu == UygunlukDurumu.UYGUN) ? "Uygun" : "Uygun Değil";
-        return "Üye No: " + uyeNo
-                + " | Ad Soyad: " + adSoyad
-                + " | Bölüm: " + bolum
-                + " | Çalışma Alanı: " + calismaAlani
-                + " | Aktif Görev: " + aktifGorevSayisi
-                + " | Durum: " + durumMetni;
-    }
 }
+
