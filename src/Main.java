@@ -6,11 +6,17 @@ public class Main {
 
         GorevRepository gorevRepository = new GorevRepository();
 
-        GorevYonetimService gorevYonetimService =
-                new GorevYonetimService(gorevRepository);
-
         GorevAtamaServisi gorevAtamaServisi =
-                new GorevAtamaServisi(gorevRepository, uyeYonetimi);
+                new GorevAtamaServisi(
+                        gorevRepository,
+                        uyeYonetimi
+                );
+
+        GorevYonetimService gorevYonetimService =
+                new GorevYonetimService(
+                        gorevRepository,
+                        gorevAtamaServisi
+                );
 
         CalismaAlaniYonetimi calismaAlaniYonetimi =
                 new CalismaAlaniYonetimi();
