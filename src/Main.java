@@ -14,6 +14,13 @@ public class Main {
         uyeYonetimi.setCalismaAlaniYonetimi(
                 calismaAlaniYonetimi);
 
+        // Kayıtlı çalışma alanı ve üyeleri dosyadan yükle
+        VeriDeposu.yukle(calismaAlaniYonetimi, uyeYonetimi);
+
+        // Program kapanırken verileri dosyaya kaydet
+        Runtime.getRuntime().addShutdownHook(new Thread(() ->
+                VeriDeposu.kaydet(calismaAlaniYonetimi, uyeYonetimi)));
+
         GorevRepository gorevRepository =
                 new GorevRepository();
 
@@ -41,3 +48,4 @@ public class Main {
         });
     }
 }
+
