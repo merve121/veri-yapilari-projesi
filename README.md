@@ -19,4 +19,3 @@ Derviş Sarıkaya : GorevAtamaServisi.java ve main.java sınıflarının oluştu
 ## proje isim ve tanım ##
 İsim: CampusHub-Öğrenci Topluluğu Üye ve Görev Yönetim Sistemi
 Tanım: Öğrenci topluluklarının üyelerini , görevlerini ve görev dağılımlarını yönetmek amacıyla geliştirilen Java tabanlı bir konsol uygulamasıdır.
-![UML Sınıf Diyagramı](uml-sinif-diyagrami.png)
