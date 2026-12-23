@@ -2,12 +2,12 @@ import javax.swing.*;
 import javax.swing.border.CompoundBorder;
 import javax.swing.border.EmptyBorder;
 import javax.swing.border.LineBorder;
+import javax.swing.plaf.basic.BasicArrowButton;
+import javax.swing.plaf.basic.BasicComboBoxUI;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.JTableHeader;
 import java.awt.*;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
 import java.awt.geom.RoundRectangle2D;
 
 public class CampusHubArayuz extends JFrame {
@@ -32,24 +32,29 @@ public class CampusHubArayuz extends JFrame {
     private static final Color YAZI_BEYAZ = new Color(241, 245, 249);
     private static final Color YAZI_GRI = new Color(156, 163, 175);
 
+    private static final Color YESIL_1 = new Color(16, 185, 129);
+    private static final Color YESIL_2 = new Color(5, 150, 105);
+    private static final Color MOR_1 = new Color(99, 102, 241);
+    private static final Color MOR_2 = new Color(139, 92, 246);
+    private static final Color KIRMIZI_1 = new Color(239, 68, 68);
+    private static final Color KIRMIZI_2 = new Color(220, 38, 38);
+    private static final Color GRI_1 = new Color(58, 67, 102);
+    private static final Color GRI_2 = new Color(45, 53, 84);
+
+    // ==================== SABİT YAZILAR ====================
+    private static final String HEPSI = "Tümü";
+    private static final String UYGUN_YAZI = "UYGUN";
+    private static final String UYGUN_DEGIL_YAZI = "UYGUN DEĞİL";
+
+    // Dizideki sıra, Gorev sınıfındaki durum numarasıyla aynıdır (0, 1, 2)
+    private static final String[] DURUMLAR = {"Bekliyor", "Devam Ediyor", "Tamamlandı"};
+
     // ==================== PROJE SERVİSLERİ ====================
     private UyeYonetimi uyeYonetimi;
     private CalismaAlaniYonetimi alanYonetimi;
     private GorevYonetimService gorevYonetimi;
     private GorevAtamaServisi atamaServisi;
-    private GorevRepository gorevRepository;
-    private boolean servisModu = false;
-
-    // ==================== DİZİ TABANLI YEDEK DEPO (BAĞIMSIZ MOD) ====================
-    private static final int MAKS_KAYIT = 200;
-    private String[][] diziUyeler = new String[MAKS_KAYIT][6];
-    private int diziUyeSayisi = 0;
-
-    private String[][] diziAlanlar = new String[MAKS_KAYIT][3];
-    private int diziAlanSayisi = 0;
-
-    private String[][] diziGorevler = new String[MAKS_KAYIT][6];
-    private int diziGorevSayisi = 0;
+    private VeriDeposu veriDeposu;
 
     // ==================== KART LAYOUT & ÜST İSTATİSTİKLER ====================
     private CardLayout sayfaLayout;
@@ -58,55 +63,38 @@ public class CampusHubArayuz extends JFrame {
 
     private JLabel lblToplamUyeDeger;
     private JLabel lblAktifGorevDeger;
-    private JLabel lblDolulukDeger;
-    private JLabel lblSidebarAktifUye;
+    private JLabel lblUygunOranDeger;
+    private JLabel lblSidebarUygunUye;
     private JLabel lblSidebarBitenGorev;
 
-    // ==================== TABLO MODELLERİ ====================
-    private DefaultTableModel uyeModel;
-    private DefaultTableModel alanModel;
-    private DefaultTableModel gorevModel;
+    // ==================== TABLOLAR ====================
+    private DefaultTableModel uyeModel, alanModel, gorevModel, atamaGorevModel, atamaUyeModel;
+    private JTable tblUyeler, tblAlanlar, tblGorevler, tblAtamaGorev, tblAtamaUye;
 
     // ==================== FORM BİLEŞENLERİ ====================
-    private JTextField txtUyeNo, txtUyeAd, txtUyeBolum, txtUyeAlan, txtUyeAra;
-    private JComboBox<String> cmbUyeUygunluk;
-    private JTable tblUyeler;
+    private JTextField txtUyeNo, txtUyeAd, txtUyeBolum, txtUyeAra;
+    private JComboBox<String> cmbUyeAlan, cmbUyeUygunluk, cmbAlanFiltre, cmbUygunlukFiltre;
 
     private JTextField txtAlanId, txtAlanAd;
-    private JTable tblAlanlar;
 
-    private JTextField txtGorevId, txtGorevAd, txtGorevAciklama, txtGun, txtAy, txtYil, txtGorevUyeNo;
-    private JTable tblGorevler;
+    private JTextField txtGorevId, txtGorevAd, txtGorevAciklama, txtGun, txtAy, txtYil;
+    private JComboBox<String> cmbGorevDurum, cmbDurumFiltre;
 
-    private JTextField txtAtamaGorevId, txtAtamaUyeNo;
-    private JTextArea txtAtamaLog;
-
-    // 1. KURUCU: Mevcut projendeki servislerle doğrudan çalışır
     public CampusHubArayuz(
             UyeYonetimi uyeYonetimi,
             CalismaAlaniYonetimi alanYonetimi,
             GorevYonetimService gorevYonetimi,
             GorevAtamaServisi atamaServisi,
-            GorevRepository gorevRepository) {
+            VeriDeposu veriDeposu) {
 
         this.uyeYonetimi = uyeYonetimi;
         this.alanYonetimi = alanYonetimi;
         this.gorevYonetimi = gorevYonetimi;
         this.atamaServisi = atamaServisi;
-        this.gorevRepository = gorevRepository;
-        this.servisModu = (uyeYonetimi != null && alanYonetimi != null
-                && gorevYonetimi != null && atamaServisi != null && gorevRepository != null);
+        this.veriDeposu = veriDeposu;
 
         arayuzuHazirla();
-        if (!servisModu) {
-            ornekVerileriYukle();
-        }
         verileriYenile();
-    }
-
-    // 2. KURUCU: Servis verilmeden tek başına çalıştırılırsa örnek verilerle açılır
-    public CampusHubArayuz() {
-        this(null, null, null, null, null);
     }
 
     private void arayuzuHazirla() {
@@ -206,13 +194,13 @@ public class CampusHubArayuz extends JFrame {
         altOzet.setLayout(new GridLayout(2, 2, 4, 6));
         altOzet.setBorder(new EmptyBorder(12, 14, 12, 14));
 
-        JLabel l1 = new JLabel("Aktif Üye:");
+        JLabel l1 = new JLabel("Uygun Üye:");
         l1.setForeground(YAZI_GRI);
         l1.setFont(new Font("SansSerif", Font.PLAIN, 12));
 
-        lblSidebarAktifUye = new JLabel("0", SwingConstants.RIGHT);
-        lblSidebarAktifUye.setForeground(ACCENT_CYAN);
-        lblSidebarAktifUye.setFont(new Font("SansSerif", Font.BOLD, 13));
+        lblSidebarUygunUye = new JLabel("0", SwingConstants.RIGHT);
+        lblSidebarUygunUye.setForeground(ACCENT_CYAN);
+        lblSidebarUygunUye.setFont(new Font("SansSerif", Font.BOLD, 13));
 
         JLabel l2 = new JLabel("Biten Görevler:");
         l2.setForeground(YAZI_GRI);
@@ -223,7 +211,7 @@ public class CampusHubArayuz extends JFrame {
         lblSidebarBitenGorev.setFont(new Font("SansSerif", Font.BOLD, 13));
 
         altOzet.add(l1);
-        altOzet.add(lblSidebarAktifUye);
+        altOzet.add(lblSidebarUygunUye);
         altOzet.add(l2);
         altOzet.add(lblSidebarBitenGorev);
 
@@ -253,11 +241,11 @@ public class CampusHubArayuz extends JFrame {
 
         lblToplamUyeDeger = new JLabel("0");
         lblAktifGorevDeger = new JLabel("0");
-        lblDolulukDeger = new JLabel("%0");
+        lblUygunOranDeger = new JLabel("%0");
 
         kartlarGrid.add(olusturKpiKarti("Toplam Kayıtlı Üye", lblToplamUyeDeger, ACCENT_CYAN));
         kartlarGrid.add(olusturKpiKarti("Aktif Görevler", lblAktifGorevDeger, ACCENT_AMBER));
-        kartlarGrid.add(olusturKpiKarti("Sistem Doluluk Oranı", lblDolulukDeger, ACCENT_PINK));
+        kartlarGrid.add(olusturKpiKarti("Görev Alabilecek Üye Oranı", lblUygunOranDeger, ACCENT_PINK));
 
         ust.add(kartlarGrid, BorderLayout.CENTER);
         return ust;
@@ -310,174 +298,115 @@ public class CampusHubArayuz extends JFrame {
 
     // ==================== 1. ÜYE YÖNETİMİ SAYFASI ====================
     private JPanel olusturUyeSayfasi() {
-        JPanel sayfa = new JPanel(new BorderLayout(0, 12));
-        sayfa.setBackground(BG_ANA);
-
-        // Form Kartı
-        YuvarlakPanel formKart = new YuvarlakPanel(16, BG_KART, KENAR_MOR);
-        formKart.setLayout(new BorderLayout(0, 10));
-        formKart.setBorder(new EmptyBorder(14, 18, 16, 18));
-
-        JLabel formBaslik = new JLabel("Üye Bilgileri");
-        formBaslik.setFont(new Font("SansSerif", Font.BOLD, 14));
-        formBaslik.setForeground(YAZI_BEYAZ);
-        formKart.add(formBaslik, BorderLayout.NORTH);
-
-        JPanel alanlarGrid = new JPanel(new GridLayout(3, 2, 18, 10));
-        alanlarGrid.setOpaque(false);
 
         txtUyeNo = stilTextField();
         txtUyeAd = stilTextField();
         txtUyeBolum = stilTextField();
-        txtUyeAlan = stilTextField();
-        cmbUyeUygunluk = stilComboBox(new String[]{"UYGUN", "UYGUN_DEGIL"});
+        cmbUyeAlan = stilComboBox(new String[]{});
+        cmbUyeUygunluk = stilComboBox(new String[]{UYGUN_YAZI, UYGUN_DEGIL_YAZI});
+
         txtUyeAra = stilTextField();
+        cmbAlanFiltre = stilComboBox(new String[]{HEPSI});
+        cmbUygunlukFiltre = stilComboBox(new String[]{HEPSI, UYGUN_YAZI, UYGUN_DEGIL_YAZI});
 
-        alanlarGrid.add(etiketliAlan("Üye No", txtUyeNo));
-        alanlarGrid.add(etiketliAlan("Ad Soyad", txtUyeAd));
-        alanlarGrid.add(etiketliAlan("Bölüm", txtUyeBolum));
-        alanlarGrid.add(etiketliAlan("Çalışma Alanı", txtUyeAlan));
-        alanlarGrid.add(etiketliAlan("Uygunluk Durumu", cmbUyeUygunluk));
-        alanlarGrid.add(etiketliAlan("İsim / No Ara", txtUyeAra));
+        JPanel form = new JPanel(new GridLayout(1, 5, 12, 0));
+        form.setOpaque(false);
+        form.add(etiketliAlan("Üye No", txtUyeNo));
+        form.add(etiketliAlan("Ad Soyad", txtUyeAd));
+        form.add(etiketliAlan("Bölüm", txtUyeBolum));
+        form.add(etiketliAlan("Çalışma Alanı", cmbUyeAlan));
+        form.add(etiketliAlan("Uygunluk Durumu", cmbUyeUygunluk));
 
-        formKart.add(alanlarGrid, BorderLayout.CENTER);
+        JPanel butonlar = butonSatiri();
+        butonEkle(butonlar, "+ Üye Ekle", YESIL_1, YESIL_2, () -> uyeEkleIslem());
+        butonEkle(butonlar, "Üyeyi Güncelle", MOR_1, MOR_2, () -> uyeGuncelleIslem());
+        butonEkle(butonlar, "Üyeyi Sil", KIRMIZI_1, KIRMIZI_2, () -> uyeSilIslem());
+        butonEkle(butonlar, "Ada Göre Sırala", GRI_1, GRI_2, () -> {
+            uyeYonetimi.uyeleriAdinaGoreSirala();
+            veriDeposu.kaydet();
+            uyeTablosunuYenile();
+        });
+        butonEkle(butonlar, "Aktif Göreve Göre Sırala", GRI_1, GRI_2, () -> {
+            uyeYonetimi.uyeleriAktifGorevSayisinaGoreSirala();
+            veriDeposu.kaydet();
+            uyeTablosunuYenile();
+        });
 
-        // Buton Satırı
-        JPanel butonSatiri = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
-        butonSatiri.setBackground(BG_ANA);
+        JPanel sorgu = new JPanel(new GridLayout(1, 3, 12, 0));
+        sorgu.setOpaque(false);
+        sorgu.add(etiketliAlan("Üye No veya İsim", txtUyeAra));
+        sorgu.add(etiketliAlan("Çalışma Alanı", cmbAlanFiltre));
+        sorgu.add(etiketliAlan("Uygunluk", cmbUygunlukFiltre));
 
-        GradjanButon btnEkle = new GradjanButon("+ Üye Ekle", new Color(16, 185, 129), new Color(5, 150, 105));
-        GradjanButon btnGuncelle = new GradjanButon("Seçili Üyeyi Güncelle", new Color(99, 102, 241), new Color(139, 92, 246));
-        GradjanButon btnSil = new GradjanButon("Seçili Üyeyi Sil", new Color(239, 68, 68), new Color(220, 38, 38));
-        GradjanButon btnAra = new GradjanButon("Ara", new Color(45, 53, 82), new Color(36, 43, 68));
-        GradjanButon btnListele = new GradjanButon("Tümünü Listele", new Color(45, 53, 82), new Color(36, 43, 68));
+        JPanel sorguButonlari = butonSatiri();
+        butonEkle(sorguButonlari, "Sorgula", MOR_1, MOR_2, () -> uyeTablosunuYenile());
+        butonEkle(sorguButonlari, "Tümünü Listele", GRI_1, GRI_2, () -> {
+            txtUyeAra.setText("");
+            cmbAlanFiltre.setSelectedIndex(0);
+            cmbUygunlukFiltre.setSelectedIndex(0);
+            uyeTablosunuYenile();
+        });
 
-        butonSatiri.add(btnEkle);
-        butonSatiri.add(btnGuncelle);
-        butonSatiri.add(btnSil);
-        butonSatiri.add(btnAra);
-        butonSatiri.add(btnListele);
-
-        JPanel ustKisim = new JPanel(new BorderLayout(0, 12));
-        ustKisim.setBackground(BG_ANA);
-        ustKisim.add(formKart, BorderLayout.CENTER);
-        ustKisim.add(butonSatiri, BorderLayout.SOUTH);
-
-        // Tablo
-        uyeModel = new DefaultTableModel(
-                new String[]{"Üye No", "Ad Soyad", "Bölüm", "Çalışma Alanı", "Uygunluk", "Aktif Görev"}, 0) {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
-        };
+        uyeModel = tabloModeli(new String[]{
+                "Üye No", "Ad Soyad", "Bölüm", "Çalışma Alanı", "Uygunluk", "Aktif Görev"});
         tblUyeler = stilTablo(uyeModel);
         tblUyeler.getColumnModel().getColumn(4).setCellRenderer(new UygunlukRozetRenderer());
         tblUyeler.getColumnModel().getColumn(5).setCellRenderer(new SayiRozetRenderer());
 
-        tblUyeler.addMouseListener(new MouseAdapter() {
-            @Override
-            public void mouseClicked(MouseEvent e) {
-                int r = tblUyeler.getSelectedRow();
-                if (r >= 0) {
-                    txtUyeNo.setText(uyeModel.getValueAt(r, 0).toString());
-                    txtUyeAd.setText(uyeModel.getValueAt(r, 1).toString());
-                    txtUyeBolum.setText(uyeModel.getValueAt(r, 2).toString());
-                    txtUyeAlan.setText(uyeModel.getValueAt(r, 3).toString());
-                }
+        // Tabloda seçilen üyenin bilgileri forma gelir
+        tblUyeler.getSelectionModel().addListSelectionListener(e -> {
+            Uye u = uyeYonetimi.uyeNoIleAra(seciliNo(tblUyeler));
+            if (u != null) {
+                txtUyeNo.setText("" + u.getUyeNo());
+                txtUyeAd.setText(u.getAdSoyad());
+                txtUyeBolum.setText(u.getBolum());
+                comboSec(cmbUyeAlan, u.getCalismaAlani());
+                cmbUyeUygunluk.setSelectedIndex(u.isUygun() ? 0 : 1);
             }
         });
 
-        // Aksiyonlar
-        btnEkle.addActionListener(e -> uyeEkleIslem());
-        btnGuncelle.addActionListener(e -> uyeGuncelleIslem());
-        btnSil.addActionListener(e -> uyeSilIslem());
-        btnAra.addActionListener(e -> uyeAraIslem());
-        btnListele.addActionListener(e -> {
-            txtUyeAra.setText("");
-            uyeTablosunuYenile();
-        });
-
-        sayfa.add(ustKisim, BorderLayout.NORTH);
-        sayfa.add(tabloSarmalayici(tblUyeler), BorderLayout.CENTER);
-        return sayfa;
+        return sayfaOlustur(
+                formKarti("Üye Bilgileri", form, butonlar),
+                formKarti("Sorgulama", sorgu, sorguButonlari),
+                tabloSarmalayici(tblUyeler));
     }
 
     // ==================== 2. ÇALIŞMA ALANLARI SAYFASI ====================
     private JPanel olusturAlanSayfasi() {
-        JPanel sayfa = new JPanel(new BorderLayout(0, 12));
-        sayfa.setBackground(BG_ANA);
 
-        YuvarlakPanel formKart = new YuvarlakPanel(16, BG_KART, KENAR_MOR);
-        formKart.setLayout(new BorderLayout(0, 10));
-        formKart.setBorder(new EmptyBorder(14, 18, 16, 18));
-
-        JLabel formBaslik = new JLabel("Çalışma Alanı Bilgileri");
-        formBaslik.setFont(new Font("SansSerif", Font.BOLD, 14));
-        formBaslik.setForeground(YAZI_BEYAZ);
-        formKart.add(formBaslik, BorderLayout.NORTH);
-
-        JPanel grid = new JPanel(new GridLayout(1, 2, 18, 10));
-        grid.setOpaque(false);
         txtAlanId = stilTextField();
         txtAlanAd = stilTextField();
-        grid.add(etiketliAlan("Alan ID (Sayı)", txtAlanId));
-        grid.add(etiketliAlan("Alan Adı", txtAlanAd));
-        formKart.add(grid, BorderLayout.CENTER);
 
-        JPanel butonSatiri = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
-        butonSatiri.setBackground(BG_ANA);
+        JPanel form = new JPanel(new GridLayout(1, 2, 18, 0));
+        form.setOpaque(false);
+        form.add(etiketliAlan("Alan ID (Sayı)", txtAlanId));
+        form.add(etiketliAlan("Alan Adı", txtAlanAd));
 
-        GradjanButon btnEkle = new GradjanButon("+ Alan Ekle", new Color(16, 185, 129), new Color(5, 150, 105));
-        GradjanButon btnGuncelle = new GradjanButon("Alan Adını Güncelle", new Color(99, 102, 241), new Color(139, 92, 246));
-        GradjanButon btnSil = new GradjanButon("Alan Sil", new Color(239, 68, 68), new Color(220, 38, 38));
-        GradjanButon btnYenile = new GradjanButon("Listeyi Yenile", new Color(45, 53, 82), new Color(36, 43, 68));
+        JPanel butonlar = butonSatiri();
+        butonEkle(butonlar, "+ Alan Ekle", YESIL_1, YESIL_2, () -> alanEkleIslem());
+        butonEkle(butonlar, "Alan Adını Güncelle", MOR_1, MOR_2, () -> alanGuncelleIslem());
+        butonEkle(butonlar, "Alanı Sil", KIRMIZI_1, KIRMIZI_2, () -> alanSilIslem());
 
-        butonSatiri.add(btnEkle);
-        butonSatiri.add(btnGuncelle);
-        butonSatiri.add(btnSil);
-        butonSatiri.add(btnYenile);
-
-        JPanel ustKisim = new JPanel(new BorderLayout(0, 12));
-        ustKisim.setBackground(BG_ANA);
-        ustKisim.add(formKart, BorderLayout.CENTER);
-        ustKisim.add(butonSatiri, BorderLayout.SOUTH);
-
-        alanModel = new DefaultTableModel(new String[]{"Alan ID", "Alan Adı", "Üye Sayısı"}, 0) {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
-        };
+        alanModel = tabloModeli(new String[]{"Alan ID", "Alan Adı", "Üye Sayısı"});
         tblAlanlar = stilTablo(alanModel);
         tblAlanlar.getColumnModel().getColumn(2).setCellRenderer(new SayiRozetRenderer());
 
-        btnEkle.addActionListener(e -> alanEkleIslem());
-        btnGuncelle.addActionListener(e -> alanGuncelleIslem());
-        btnSil.addActionListener(e -> alanSilIslem());
-        btnYenile.addActionListener(e -> alanTablosunuYenile());
+        tblAlanlar.getSelectionModel().addListSelectionListener(e -> {
+            CalismaAlani a = alanYonetimi.calismaAlaniAra(seciliNo(tblAlanlar));
+            if (a != null) {
+                txtAlanId.setText("" + a.getAlanId());
+                txtAlanAd.setText(a.getAlanAdi());
+            }
+        });
 
-        sayfa.add(ustKisim, BorderLayout.NORTH);
-        sayfa.add(tabloSarmalayici(tblAlanlar), BorderLayout.CENTER);
-        return sayfa;
+        return sayfaOlustur(
+                formKarti("Çalışma Alanı Bilgileri", form, butonlar),
+                null,
+                tabloSarmalayici(tblAlanlar));
     }
 
     // ==================== 3. GÖREV YÖNETİMİ SAYFASI ====================
     private JPanel olusturGorevSayfasi() {
-        JPanel sayfa = new JPanel(new BorderLayout(0, 12));
-        sayfa.setBackground(BG_ANA);
-
-        YuvarlakPanel formKart = new YuvarlakPanel(16, BG_KART, KENAR_MOR);
-        formKart.setLayout(new BorderLayout(0, 10));
-        formKart.setBorder(new EmptyBorder(14, 18, 16, 18));
-
-        JLabel formBaslik = new JLabel("Görev Bilgileri");
-        formBaslik.setFont(new Font("SansSerif", Font.BOLD, 14));
-        formBaslik.setForeground(YAZI_BEYAZ);
-        formKart.add(formBaslik, BorderLayout.NORTH);
-
-        JPanel grid = new JPanel(new GridLayout(2, 4, 14, 10));
-        grid.setOpaque(false);
 
         txtGorevId = stilTextField();
         txtGorevAd = stilTextField();
@@ -485,537 +414,733 @@ public class CampusHubArayuz extends JFrame {
         txtGun = stilTextField();
         txtAy = stilTextField();
         txtYil = stilTextField();
-        txtGorevUyeNo = stilTextField();
+        cmbGorevDurum = stilComboBox(DURUMLAR);
+        cmbDurumFiltre = stilComboBox(new String[]{HEPSI, DURUMLAR[0], DURUMLAR[1], DURUMLAR[2]});
 
-        grid.add(etiketliAlan("Görev ID", txtGorevId));
-        grid.add(etiketliAlan("Görev Adı", txtGorevAd));
-        grid.add(etiketliAlan("Açıklama", txtGorevAciklama));
-        grid.add(etiketliAlan("Sorumlu Üye No", txtGorevUyeNo));
-        grid.add(etiketliAlan("Teslim Gün", txtGun));
-        grid.add(etiketliAlan("Teslim Ay", txtAy));
-        grid.add(etiketliAlan("Teslim Yıl", txtYil));
-        grid.add(new JLabel(""));
+        JPanel form = new JPanel(new GridLayout(2, 4, 14, 8));
+        form.setOpaque(false);
+        form.add(etiketliAlan("Görev ID", txtGorevId));
+        form.add(etiketliAlan("Görev Adı", txtGorevAd));
+        form.add(etiketliAlan("Açıklama", txtGorevAciklama));
+        form.add(etiketliAlan("Durum", cmbGorevDurum));
+        form.add(etiketliAlan("Teslim Gün", txtGun));
+        form.add(etiketliAlan("Teslim Ay", txtAy));
+        form.add(etiketliAlan("Teslim Yıl", txtYil));
+        form.add(etiketliAlan("Listelenecek Durum", cmbDurumFiltre));
 
-        formKart.add(grid, BorderLayout.CENTER);
+        JPanel butonlar = butonSatiri();
+        butonEkle(butonlar, "+ Görev Ekle", YESIL_1, YESIL_2, () -> gorevEkleIslem());
+        butonEkle(butonlar, "Görevi Güncelle", MOR_1, MOR_2, () -> gorevGuncelleIslem());
+        butonEkle(butonlar, "Görevi Tamamla", MOR_1, MOR_2, () -> gorevTamamlaIslem());
+        butonEkle(butonlar, "Görevi Sil", KIRMIZI_1, KIRMIZI_2, () -> gorevSilIslem());
+        butonEkle(butonlar, "Teslim Tarihine Göre Sırala", GRI_1, GRI_2, () -> {
+            gorevYonetimi.teslimTarihineGoreSirala();
+            veriDeposu.kaydet();
+            gorevTablolariniYenile();
+        });
+        cmbDurumFiltre.addActionListener(e -> gorevTablolariniYenile());
 
-        JPanel butonSatiri = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
-        butonSatiri.setBackground(BG_ANA);
+        gorevModel = tabloModeli(new String[]{
+                "Görev ID", "Görev Adı", "Açıklama", "Teslim Tarihi", "Durum", "Sorumlu Üyeler"});
+        tblGorevler = stilTablo(gorevModel);
+        tblGorevler.getColumnModel().getColumn(4).setCellRenderer(new UygunlukRozetRenderer());
 
-        GradjanButon btnEkle = new GradjanButon("+ Görev Ekle", new Color(16, 185, 129), new Color(5, 150, 105));
-        GradjanButon btnTamamla = new GradjanButon("Görevi Tamamla", new Color(99, 102, 241), new Color(139, 92, 246));
-        GradjanButon btnSil = new GradjanButon("Görev Sil", new Color(239, 68, 68), new Color(220, 38, 38));
-        GradjanButon btnYenile = new GradjanButon("Listeyi Yenile", new Color(45, 53, 82), new Color(36, 43, 68));
+        tblGorevler.getSelectionModel().addListSelectionListener(e -> {
+            Gorev g = gorevYonetimi.gorevAra(seciliNo(tblGorevler));
+            if (g != null) {
+                txtGorevId.setText("" + g.getGorevId());
+                txtGorevAd.setText(g.getGorevAdi());
+                txtGorevAciklama.setText(g.getAciklama());
+                txtGun.setText("" + g.getGun());
+                txtAy.setText("" + g.getAy());
+                txtYil.setText("" + g.getYil());
+                cmbGorevDurum.setSelectedIndex(g.getDurum());
+            }
+        });
 
-        butonSatiri.add(btnEkle);
-        butonSatiri.add(btnTamamla);
-        butonSatiri.add(btnSil);
-        butonSatiri.add(btnYenile);
+        return sayfaOlustur(
+                formKarti("Görev Bilgileri", form, butonlar),
+                null,
+                tabloSarmalayici(tblGorevler));
+    }
 
-        JPanel ustKisim = new JPanel(new BorderLayout(0, 12));
-        ustKisim.setBackground(BG_ANA);
-        ustKisim.add(formKart, BorderLayout.CENTER);
-        ustKisim.add(butonSatiri, BorderLayout.SOUTH);
+    // ==================== 4. GÖREV ATAMA SAYFASI ====================
+    private JPanel olusturAtamaSayfasi() {
 
-        gorevModel = new DefaultTableModel(
-                new String[]{"Görev ID", "Görev Adı", "Açıklama", "Teslim Tarihi", "Durum", "Sorumlu Üye"}, 0) {
+        JLabel aciklama = new JLabel(
+                "1) Soldan görevi seçin.   2) Üye önerisi alın veya sağdan üye seçin.   3) Atamayı onaylayın.   (Bir göreve en fazla "
+                        + Gorev.MAKS_SORUMLU + " üye atanabilir.)");
+        aciklama.setForeground(YAZI_GRI);
+        aciklama.setFont(new Font("SansSerif", Font.PLAIN, 12));
+
+        JPanel butonlar = butonSatiri();
+        butonEkle(butonlar, "Uygun Üyeleri Öner", YESIL_1, YESIL_2, () -> uyeOnerIslem());
+        butonEkle(butonlar, "+ Seçili Üyeyi Ata", MOR_1, MOR_2, () -> ataIslem());
+        butonEkle(butonlar, "Sorumluyu Değiştir", MOR_1, MOR_2, () -> sorumluDegistirIslem());
+        butonEkle(butonlar, "Sorumluyu Çıkar", KIRMIZI_1, KIRMIZI_2, () -> atamaKaldirIslem());
+        butonEkle(butonlar, "Tüm Üyeler", GRI_1, GRI_2, () -> atamaUyeTablosunuDoldur(uyeYonetimi.uyeleriListele()));
+
+        atamaGorevModel = tabloModeli(new String[]{"ID", "Görev", "Teslim", "Durum", "Sorumlular"});
+        tblAtamaGorev = stilTablo(atamaGorevModel);
+        tblAtamaGorev.getColumnModel().getColumn(0).setPreferredWidth(40);
+        tblAtamaGorev.getColumnModel().getColumn(2).setPreferredWidth(95);
+        tblAtamaGorev.getColumnModel().getColumn(3).setPreferredWidth(110);
+        tblAtamaGorev.getColumnModel().getColumn(4).setPreferredWidth(130);
+        tblAtamaGorev.getColumnModel().getColumn(3).setCellRenderer(new UygunlukRozetRenderer());
+
+        atamaUyeModel = tabloModeli(new String[]{"No", "Ad Soyad", "Alan", "Uygunluk", "Aktif Görev"});
+        tblAtamaUye = stilTablo(atamaUyeModel);
+        tblAtamaUye.getColumnModel().getColumn(0).setPreferredWidth(40);
+        tblAtamaUye.getColumnModel().getColumn(3).setPreferredWidth(105);
+        tblAtamaUye.getColumnModel().getColumn(3).setCellRenderer(new UygunlukRozetRenderer());
+        tblAtamaUye.getColumnModel().getColumn(4).setCellRenderer(new SayiRozetRenderer());
+
+        JPanel tablolar = new JPanel(new GridLayout(1, 2, 14, 0));
+        tablolar.setBackground(BG_ANA);
+        tablolar.add(tabloSarmalayici(tblAtamaGorev));
+        tablolar.add(tabloSarmalayici(tblAtamaUye));
+
+        return sayfaOlustur(
+                formKarti("Görev Atama", aciklama, butonlar),
+                null,
+                tablolar);
+    }
+
+    // ==================== ÜYE İŞLEMLERİ ====================
+    private void uyeEkleIslem() {
+
+        int no = sayiOku(txtUyeNo);
+        String ad = VeriDeposu.kirp(txtUyeAd.getText());
+
+        if (no <= 0) {
+            mesaj("Üye numarası pozitif bir sayı olmalıdır.");
+            return;
+        }
+        if (VeriDeposu.bosMu(ad)) {
+            mesaj("Ad Soyad boş bırakılamaz.");
+            return;
+        }
+        if (cmbUyeAlan.getSelectedIndex() < 0) {
+            mesaj("Önce Çalışma Alanları sayfasından en az bir alan ekleyin.");
+            return;
+        }
+        if (uyeYonetimi.uyeNoIleAra(no) != null) {
+            mesaj("Bu numarada bir üye zaten kayıtlı.");
+            return;
+        }
+
+        Uye yeniUye = new Uye(no, ad, bolumOku(), seciliYazi(cmbUyeAlan));
+        if (cmbUyeUygunluk.getSelectedIndex() == 1) {
+            yeniUye.setUygunlukDurumu(UygunlukDurumu.UYGUN_DEGIL);
+        }
+
+        if (uyeYonetimi.uyeEkle(yeniUye)) {
+            kaydetVeYenile("Üye eklendi.");
+        } else {
+            mesaj("Üye eklenemedi.");
+        }
+    }
+
+    private void uyeGuncelleIslem() {
+
+        int no = sayiOku(txtUyeNo);
+        String ad = VeriDeposu.kirp(txtUyeAd.getText());
+
+        if (uyeYonetimi.uyeNoIleAra(no) == null) {
+            mesaj("Bu numarada üye yok. Tablodan bir üye seçin (üye numarası değiştirilemez).");
+            return;
+        }
+        if (VeriDeposu.bosMu(ad)) {
+            mesaj("Ad Soyad boş bırakılamaz.");
+            return;
+        }
+
+        if (uyeYonetimi.uyeBilgileriniGuncelle(no, ad, bolumOku(), seciliYazi(cmbUyeAlan))) {
+            uyeYonetimi.uygunlukDurumuDegistir(no, cmbUyeUygunluk.getSelectedIndex() == 0);
+            kaydetVeYenile("Üye bilgileri güncellendi.");
+        } else {
+            mesaj("Üye güncellenemedi.");
+        }
+    }
+
+    private void uyeSilIslem() {
+
+        Uye u = uyeYonetimi.uyeNoIleAra(sayiOku(txtUyeNo));
+
+        if (u == null) {
+            mesaj("Silmek için tablodan üye seçin veya Üye No girin.");
+            return;
+        }
+        if (u.getAktifGorevSayisi() > 0) {
+            mesaj(u.getAdSoyad() + " silinemez: " + u.getAktifGorevSayisi() + " aktif görevi var.");
+            return;
+        }
+        if (onayla(u.getAdSoyad() + " silinsin mi?") && atamaServisi.uyeSil(u.getUyeNo())) {
+            kaydetVeYenile("Üye silindi.");
+        }
+    }
+
+    // Bölüm boş bırakılırsa "Belirtilmedi" yazılır
+    private String bolumOku() {
+        String bolum = VeriDeposu.kirp(txtUyeBolum.getText());
+        return VeriDeposu.bosMu(bolum) ? "Belirtilmedi" : bolum;
+    }
+
+    // Üç sorgu ölçütü birlikte uygulanır
+    private boolean uyeSorguyaUyuyorMu(Uye u) {
+
+        String aranan = VeriDeposu.kirp(txtUyeAra.getText());
+
+        if (aranan.length() > 0) {
+            int arananNo = VeriDeposu.sayiyaCevir(aranan);
+
+            if (arananNo >= 0) {
+                // Sayı girildiyse üye numarası tam eşleşmeli
+                if (u.getUyeNo() != arananNo) {
+                    return false;
+                }
+            } else if (!VeriDeposu.iceriyorMu(u.getAdSoyad(), aranan)) {
+                return false;
+            }
+        }
+
+        if (cmbAlanFiltre.getSelectedIndex() > 0) {
+            CalismaAlani alan = alanYonetimi.calismaAlaniAdinaGoreAra(u.getCalismaAlani());
+            if (alan != alanYonetimi.calismaAlaniAdinaGoreAra(seciliYazi(cmbAlanFiltre))) {
+                return false;
+            }
+        }
+
+        if (cmbUygunlukFiltre.getSelectedIndex() == 1) {
+            return u.isUygun();
+        }
+        if (cmbUygunlukFiltre.getSelectedIndex() == 2) {
+            return !u.isUygun();
+        }
+        return true;
+    }
+
+    // ==================== ÇALIŞMA ALANI İŞLEMLERİ ====================
+    private void alanEkleIslem() {
+
+        int id = sayiOku(txtAlanId);
+
+        if (id <= 0) {
+            mesaj("Alan ID pozitif bir sayı olmalıdır.");
+            return;
+        }
+        if (alanYonetimi.calismaAlaniEkle(id, VeriDeposu.kirp(txtAlanAd.getText()))) {
+            kaydetVeYenile("Çalışma alanı eklendi.");
+        } else {
+            mesaj("Alan eklenemedi. Ad boş olabilir veya aynı ID/ad zaten kayıtlı.");
+        }
+    }
+
+    private void alanGuncelleIslem() {
+
+        if (alanYonetimi.calismaAlaniGuncelle(sayiOku(txtAlanId), VeriDeposu.kirp(txtAlanAd.getText()))) {
+            kaydetVeYenile("Çalışma alanı güncellendi.");
+        } else {
+            mesaj("Alan güncellenemedi. Üyesi olan alanın adı değiştirilemez; ad boş veya kullanımda da olabilir.");
+        }
+    }
+
+    private void alanSilIslem() {
+
+        CalismaAlani a = alanYonetimi.calismaAlaniAra(sayiOku(txtAlanId));
+
+        if (a == null) {
+            mesaj("Silmek için tablodan alan seçin veya Alan ID girin.");
+            return;
+        }
+        if (a.getUyeSayisi() > 0) {
+            mesaj(a.getAlanAdi() + " silinemez: " + a.getUyeSayisi() + " üyesi var.");
+            return;
+        }
+        if (onayla(a.getAlanAdi() + " alanı silinsin mi?") && alanYonetimi.calismaAlaniSil(a.getAlanId())) {
+            kaydetVeYenile("Çalışma alanı silindi.");
+        }
+    }
+
+    // ==================== GÖREV İŞLEMLERİ ====================
+    private void gorevEkleIslem() {
+
+        int id = sayiOku(txtGorevId);
+
+        if (gorevYonetimi.gorevAra(id) != null) {
+            mesaj("Bu ID ile bir görev zaten kayıtlı.");
+            return;
+        }
+
+        try {
+            Gorev yeni = new Gorev(id,
+                    VeriDeposu.kirp(txtGorevAd.getText()),
+                    VeriDeposu.kirp(txtGorevAciklama.getText()),
+                    sayiOku(txtGun), sayiOku(txtAy), sayiOku(txtYil));
+
+            yeni.durumDegistir(cmbGorevDurum.getSelectedIndex());
+
+            if (gorevYonetimi.gorevEkle(yeni)) {
+                kaydetVeYenile("Görev eklendi. Görev Atama sayfasından sorumlu seçebilirsiniz.");
+            }
+        } catch (IllegalArgumentException ex) {
+            // Gorev sınıfı hangi bilginin hatalı olduğunu bildirir
+            mesaj(ex.getMessage());
+        }
+    }
+
+    private void gorevGuncelleIslem() {
+
+        int id = sayiOku(txtGorevId);
+        Gorev g = gorevYonetimi.gorevAra(id);
+
+        if (g == null) {
+            mesaj("Bu ID ile görev yok. Tablodan bir görev seçin (görev ID değiştirilemez).");
+            return;
+        }
+
+        boolean bilgiTamam = gorevYonetimi.gorevBilgileriniGuncelle(id,
+                VeriDeposu.kirp(txtGorevAd.getText()),
+                VeriDeposu.kirp(txtGorevAciklama.getText()),
+                sayiOku(txtGun), sayiOku(txtAy), sayiOku(txtYil));
+
+        if (!bilgiTamam) {
+            mesaj("Görev güncellenemedi. Ad ve açıklama dolu, tarih geçerli olmalıdır.");
+            return;
+        }
+
+        if (gorevYonetimi.durumGuncelle(id, cmbGorevDurum.getSelectedIndex())) {
+            kaydetVeYenile("Görev güncellendi.");
+        } else {
+            kaydetVeYenile("Bilgiler güncellendi ama görev yeniden açılamadı: sorumlularından biri artık görev"
+                    + " alamıyor. Önce Görev Atama sayfasından o üyeyi çıkarın.");
+        }
+    }
+
+    private void gorevTamamlaIslem() {
+
+        int id = sayiOku(txtGorevId);
+        Gorev g = gorevYonetimi.gorevAra(id);
+
+        if (g == null) {
+            mesaj("Tablodan bir görev seçin veya Görev ID girin.");
+        } else if (g.getDurum() == 2) {
+            mesaj("Bu görev zaten tamamlanmış.");
+        } else if (gorevYonetimi.durumGuncelle(id, 2)) {
+            kaydetVeYenile("Görev tamamlandı.");
+        }
+    }
+
+    private void gorevSilIslem() {
+
+        Gorev g = gorevYonetimi.gorevAra(sayiOku(txtGorevId));
+
+        if (g == null) {
+            mesaj("Tablodan bir görev seçin veya Görev ID girin.");
+            return;
+        }
+        if (g.getSorumluSayisi() > 0 && g.getDurum() != 2) {
+            mesaj("Bu görevin sorumluları var: " + sorumluYaz(g) + ". Önce sorumluları çıkarın.");
+            return;
+        }
+        if (onayla(g.getGorevAdi() + " görevi silinsin mi?") && gorevYonetimi.gorevSil(g.getGorevId())) {
+            kaydetVeYenile("Görev silindi.");
+        }
+    }
+
+    // ==================== ATAMA İŞLEMLERİ ====================
+    private Gorev atamaGoreviniAl() {
+        Gorev g = gorevYonetimi.gorevAra(seciliNo(tblAtamaGorev));
+        if (g == null) {
+            mesaj("Önce soldaki tablodan bir görev seçin.");
+        }
+        return g;
+    }
+
+    // Aktif görev sayısı en az olan uygun üyeleri listeler, seçimi kullanıcı yapar
+    private void uyeOnerIslem() {
+
+        Gorev g = atamaGoreviniAl();
+        if (g == null) {
+            return;
+        }
+        if (g.getDurum() == 2) {
+            mesaj("Tamamlanmış göreve üye atanamaz.");
+            return;
+        }
+
+        if (g.getSorumluSayisi() == Gorev.MAKS_SORUMLU) {
+            mesaj("Bu görevde zaten " + Gorev.MAKS_SORUMLU + " sorumlu var. Birini değiştirebilir veya çıkarabilirsiniz.");
+            return;
+        }
+
+        Uye[] onerilenler = atamaServisi.uygunUyeleriOner(g.getGorevId());
+
+        if (onerilenler.length == 0) {
+            mesaj("Bu görev için uygun üye yok. (Bir üye en fazla "
+                    + atamaServisi.getLimit() + " aktif görev alabilir.)");
+            return;
+        }
+
+        atamaUyeTablosunuDoldur(onerilenler);
+        tblAtamaUye.setRowSelectionInterval(0, 0);
+    }
+
+    // Seçili üye bu göreve atanabilir mi? Atanamazsa nedenini söyler, null döner
+    private Uye atanacakUyeyiAl(Gorev g) {
+
+        Uye u = uyeYonetimi.uyeNoIleAra(seciliNo(tblAtamaUye));
+
+        if (g.getDurum() == 2) {
+            mesaj("Tamamlanmış göreve üye atanamaz.");
+        } else if (u == null) {
+            mesaj("Sağdaki tablodan bir üye seçin.");
+        } else if (g.sorumluMu(u)) {
+            mesaj(u.getAdSoyad() + " zaten bu görevin sorumlusu.");
+        } else if (!u.isUygun()) {
+            mesaj(u.getAdSoyad() + " şu anda uygun değil.");
+        } else if (u.getAktifGorevSayisi() >= atamaServisi.getLimit()) {
+            mesaj(u.getAdSoyad() + " en fazla görev sayısına (" + atamaServisi.getLimit() + ") ulaşmış.");
+        } else {
+            return u;
+        }
+        return null;
+    }
+
+    // Göreve yeni sorumlu ekler (en fazla 3)
+    private void ataIslem() {
+
+        Gorev g = atamaGoreviniAl();
+        if (g == null) {
+            return;
+        }
+        if (g.getSorumluSayisi() == Gorev.MAKS_SORUMLU) {
+            mesaj("Bu görevde zaten " + Gorev.MAKS_SORUMLU + " sorumlu var. Birini değiştirebilir veya çıkarabilirsiniz.");
+            return;
+        }
+
+        Uye yeni = atanacakUyeyiAl(g);
+        if (yeni == null) {
+            return;
+        }
+
+        String soru = g.getGorevAdi() + " görevi " + yeni.getAdSoyad() + " üyesine atansın mı?";
+        if (g.getSorumluSayisi() > 0) {
+            soru = soru + "\nŞimdiki sorumlular: " + sorumluYaz(g);
+        }
+
+        if (atamaServisi.gorevAta(g.getGorevId(), yeni.getUyeNo(), onayla(soru))) {
+            kaydetVeYenile("Görev " + yeni.getAdSoyad() + " üyesine atandı. Sorumlu sayısı: "
+                    + g.getSorumluSayisi() + "/" + Gorev.MAKS_SORUMLU);
+        }
+    }
+
+    // Sorumlulardan birinin yerine sağda seçili üyeyi geçirir
+    private void sorumluDegistirIslem() {
+
+        Gorev g = atamaGoreviniAl();
+        if (g == null) {
+            return;
+        }
+        if (g.getSorumluSayisi() == 0) {
+            mesaj("Bu görevin sorumlusu yok. Önce üye atayın.");
+            return;
+        }
+
+        Uye yeni = atanacakUyeyiAl(g);
+        if (yeni == null) {
+            return;
+        }
+
+        Uye eski = sorumluSec(g, yeni.getAdSoyad() + " kimin yerine geçsin?");
+
+        if (eski != null && atamaServisi.gorevYenidenAta(
+                g.getGorevId(), eski.getUyeNo(), yeni.getUyeNo())) {
+            kaydetVeYenile(eski.getAdSoyad() + " yerine " + yeni.getAdSoyad() + " atandı.");
+        }
+    }
+
+    private void atamaKaldirIslem() {
+
+        Gorev g = atamaGoreviniAl();
+        if (g == null) {
+            return;
+        }
+        if (g.getSorumluSayisi() == 0) {
+            mesaj("Bu görevin sorumlusu yok.");
+            return;
+        }
+
+        Uye u = sorumluSec(g, "Görevden kim çıkarılsın?");
+
+        if (u != null && atamaServisi.gorevAtamasiniSil(g.getGorevId(), u.getUyeNo())) {
+            kaydetVeYenile(u.getAdSoyad() + " görevden çıkarıldı.");
+        }
+    }
+
+    // Görevin sorumlularını listeleyip birini seçtirir, vazgeçilirse null döner
+    private Uye sorumluSec(Gorev g, String soru) {
+
+        Uye[] sorumlular = g.getSorumlular();
+        JComboBox<String> kutu = new JComboBox<>();
+
+        for (int i = 0; i < sorumlular.length; i++) {
+            kutu.addItem(sorumlular[i].getUyeNo() + " - " + sorumlular[i].getAdSoyad());
+        }
+
+        int cevap = JOptionPane.showConfirmDialog(this, new Object[]{soru, kutu},
+                "Sorumlu Seçimi", JOptionPane.OK_CANCEL_OPTION, JOptionPane.QUESTION_MESSAGE);
+
+        return (cevap == JOptionPane.OK_OPTION) ? sorumlular[kutu.getSelectedIndex()] : null;
+    }
+
+    // ==================== KAYDETME VE TABLOLAR ====================
+
+    // Veri yapısı değiştikten sonra tüm veriler dosyaya yeniden yazılır
+    private void kaydetVeYenile(String basariMesaji) {
+
+        boolean kaydedildi = veriDeposu.kaydet();
+        verileriYenile();
+
+        if (kaydedildi) {
+            mesaj(basariMesaji);
+        } else {
+            mesaj("İşlem yapıldı ama dosyaya KAYDEDİLEMEDİ. Klasörün yazma iznini kontrol edin.");
+        }
+    }
+
+    private void verileriYenile() {
+        alanTablosunuYenile();
+        uyeTablosunuYenile();
+        gorevTablolariniYenile();
+        atamaUyeTablosunuDoldur(uyeYonetimi.uyeleriListele());
+        kpiKartlariniGuncelle();
+    }
+
+    private void uyeTablosunuYenile() {
+
+        uyeModel.setRowCount(0);
+        Uye[] uyeler = uyeYonetimi.uyeleriListele();
+
+        for (int i = 0; i < uyeler.length; i++) {
+            Uye u = uyeler[i];
+
+            if (uyeSorguyaUyuyorMu(u)) {
+                uyeModel.addRow(new Object[]{
+                        u.getUyeNo(), u.getAdSoyad(), u.getBolum(), u.getCalismaAlani(),
+                        u.isUygun() ? UYGUN_YAZI : UYGUN_DEGIL_YAZI, u.getAktifGorevSayisi()
+                });
+            }
+        }
+    }
+
+    // Alan tablosu ile birlikte alan seçim kutularını da doldurur
+    private void alanTablosunuYenile() {
+
+        String formSecimi = seciliYazi(cmbUyeAlan);
+        String filtreSecimi = seciliYazi(cmbAlanFiltre);
+
+        alanModel.setRowCount(0);
+        cmbUyeAlan.removeAllItems();
+        cmbAlanFiltre.removeAllItems();
+        cmbAlanFiltre.addItem(HEPSI);
+
+        CalismaAlani[] alanlar = alanYonetimi.calismaAlanlariniGetir();
+
+        for (int i = 0; i < alanlar.length; i++) {
+            alanModel.addRow(new Object[]{
+                    alanlar[i].getAlanId(), alanlar[i].getAlanAdi(), alanlar[i].getUyeSayisi()
+            });
+            cmbUyeAlan.addItem(alanlar[i].getAlanAdi());
+            cmbAlanFiltre.addItem(alanlar[i].getAlanAdi());
+        }
+
+        comboSec(cmbUyeAlan, formSecimi);
+        comboSec(cmbAlanFiltre, filtreSecimi);
+    }
+
+    private void gorevTablolariniYenile() {
+
+        // Atama sayfasında seçili görev yenilemeden sonra da seçili kalır
+        int seciliGorev = seciliNo(tblAtamaGorev);
+        int filtre = cmbDurumFiltre.getSelectedIndex();
+
+        gorevModel.setRowCount(0);
+        atamaGorevModel.setRowCount(0);
+
+        Gorev[] gorevler = (filtre > 0)
+                ? gorevYonetimi.durumaGoreGetir(filtre - 1)
+                : gorevYonetimi.gorevleriGetir();
+
+        for (int i = 0; i < gorevler.length; i++) {
+            Gorev g = gorevler[i];
+            gorevModel.addRow(new Object[]{
+                    g.getGorevId(), g.getGorevAdi(), g.getAciklama(),
+                    tarihYaz(g), DURUMLAR[g.getDurum()], sorumluYaz(g)
+            });
+        }
+
+        gorevler = gorevYonetimi.gorevleriGetir();
+
+        for (int i = 0; i < gorevler.length; i++) {
+            Gorev g = gorevler[i];
+            atamaGorevModel.addRow(new Object[]{
+                    g.getGorevId(), g.getGorevAdi(), tarihYaz(g), DURUMLAR[g.getDurum()], sorumluYaz(g)
+            });
+            if (g.getGorevId() == seciliGorev) {
+                tblAtamaGorev.setRowSelectionInterval(i, i);
+            }
+        }
+    }
+
+    private void atamaUyeTablosunuDoldur(Uye[] uyeler) {
+
+        atamaUyeModel.setRowCount(0);
+
+        for (int i = 0; i < uyeler.length; i++) {
+            Uye u = uyeler[i];
+            atamaUyeModel.addRow(new Object[]{
+                    u.getUyeNo(), u.getAdSoyad(), u.getCalismaAlani(),
+                    u.isUygun() ? UYGUN_YAZI : UYGUN_DEGIL_YAZI, u.getAktifGorevSayisi()
+            });
+        }
+    }
+
+    // Sayılar tablodan değil veri yapılarından hesaplanır (sorgu sonucu etkilemez)
+    private void kpiKartlariniGuncelle() {
+
+        int toplamUye = uyeYonetimi.uyeleriListele().length;
+        int uygunUye = uyeYonetimi.uygunUyeleriGetir().length;
+        int toplamGorev = gorevYonetimi.gorevleriGetir().length;
+        int bitenGorev = gorevYonetimi.durumaGoreGetir(2).length;
+
+        // Durumu UYGUN olan ve görev sınırını doldurmamış üyeler
+        int gorevAlabilen = atamaServisi.uygunUyeleriGetir().length;
+        int oran = (toplamUye == 0) ? 0 : (gorevAlabilen * 100) / toplamUye;
+
+        lblToplamUyeDeger.setText("" + toplamUye);
+        lblAktifGorevDeger.setText("" + (toplamGorev - bitenGorev));
+        lblUygunOranDeger.setText("%" + oran);
+        lblSidebarUygunUye.setText("" + uygunUye);
+        lblSidebarBitenGorev.setText("" + bitenGorev);
+    }
+
+    // ==================== KÜÇÜK YARDIMCILAR ====================
+    private String tarihYaz(Gorev g) {
+        return ikiHane(g.getGun()) + "/" + ikiHane(g.getAy()) + "/" + g.getYil();
+    }
+
+    private String ikiHane(int sayi) {
+        return (sayi < 10) ? "0" + sayi : "" + sayi;
+    }
+
+    private String sorumluYaz(Gorev g) {
+
+        Uye[] sorumlular = g.getSorumlular();
+
+        if (sorumlular.length == 0) {
+            return "Atanmamış";
+        }
+
+        String sonuc = sorumlular[0].getAdSoyad();
+
+        for (int i = 1; i < sorumlular.length; i++) {
+            sonuc = sonuc + ", " + sorumlular[i].getAdSoyad();
+        }
+
+        return sonuc;
+    }
+
+    // Kutudaki sayıyı okur, sayı değilse -1 döner
+    private int sayiOku(JTextField kutu) {
+        return VeriDeposu.sayiyaCevir(VeriDeposu.kirp(kutu.getText()));
+    }
+
+    // Seçili satırın ilk sütunundaki numara, seçim yoksa -1
+    private int seciliNo(JTable tablo) {
+        int satir = tablo.getSelectedRow();
+        if (satir < 0 || satir >= tablo.getRowCount()) {
+            return -1;
+        }
+        return (Integer) tablo.getValueAt(satir, 0);
+    }
+
+    private String seciliYazi(JComboBox<String> kutu) {
+        return (String) kutu.getSelectedItem();
+    }
+
+    private void comboSec(JComboBox<String> kutu, String yazi) {
+        for (int i = 0; i < kutu.getItemCount(); i++) {
+            // Üyedeki alan adı "web", listedeki "Web" olabilir
+            if (yazi != null && yazi.length() == kutu.getItemAt(i).length()
+                    && VeriDeposu.iceriyorMu(kutu.getItemAt(i), yazi)) {
+                kutu.setSelectedIndex(i);
+                return;
+            }
+        }
+    }
+
+    private void mesaj(String metin) {
+        JOptionPane.showMessageDialog(this, metin);
+    }
+
+    private boolean onayla(String soru) {
+        return JOptionPane.showConfirmDialog(this, soru, "Onay",
+                JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION;
+    }
+
+    // ==================== SAYFA PARÇALARI ====================
+    private JPanel sayfaOlustur(JPanel form, JPanel sorgu, JComponent tablo) {
+
+        JPanel ust = new JPanel(new BorderLayout(0, 10));
+        ust.setBackground(BG_ANA);
+        ust.add(form, BorderLayout.NORTH);
+        if (sorgu != null) {
+            ust.add(sorgu, BorderLayout.SOUTH);
+        }
+
+        JPanel sayfa = new JPanel(new BorderLayout(0, 12));
+        sayfa.setBackground(BG_ANA);
+        sayfa.add(ust, BorderLayout.NORTH);
+        sayfa.add(tablo, BorderLayout.CENTER);
+        return sayfa;
+    }
+
+    private JPanel formKarti(String baslik, JComponent form, JPanel butonlar) {
+
+        YuvarlakPanel kart = new YuvarlakPanel(16, BG_KART, KENAR_MOR);
+        kart.setLayout(new BorderLayout(0, 8));
+        kart.setBorder(new EmptyBorder(10, 16, 12, 16));
+
+        JLabel lbl = new JLabel(baslik);
+        lbl.setFont(new Font("SansSerif", Font.BOLD, 14));
+        lbl.setForeground(YAZI_BEYAZ);
+
+        kart.add(lbl, BorderLayout.NORTH);
+        kart.add(form, BorderLayout.CENTER);
+        kart.add(butonlar, BorderLayout.SOUTH);
+        return kart;
+    }
+
+    private JPanel butonSatiri() {
+        JPanel p = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        p.setOpaque(false);
+        return p;
+    }
+
+    private void butonEkle(JPanel satir, String yazi, Color renk1, Color renk2, Runnable islem) {
+        GradjanButon b = new GradjanButon(yazi, renk1, renk2);
+        b.addActionListener(e -> islem.run());
+        satir.add(b);
+    }
+
+    private DefaultTableModel tabloModeli(String[] basliklar) {
+        return new DefaultTableModel(basliklar, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
                 return false;
             }
         };
-        tblGorevler = stilTablo(gorevModel);
-        tblGorevler.getColumnModel().getColumn(4).setCellRenderer(new UygunlukRozetRenderer());
-
-        btnEkle.addActionListener(e -> gorevEkleIslem());
-        btnTamamla.addActionListener(e -> gorevTamamlaIslem());
-        btnSil.addActionListener(e -> gorevSilIslem());
-        btnYenile.addActionListener(e -> gorevTablosunuYenile());
-
-        sayfa.add(ustKisim, BorderLayout.NORTH);
-        sayfa.add(tabloSarmalayici(tblGorevler), BorderLayout.CENTER);
-        return sayfa;
-    }
-
-    // ==================== 4. GÖREV ATAMA SAYFASI ====================
-    private JPanel olusturAtamaSayfasi() {
-        JPanel sayfa = new JPanel(new BorderLayout(0, 14));
-        sayfa.setBackground(BG_ANA);
-
-        YuvarlakPanel formKart = new YuvarlakPanel(16, BG_KART, KENAR_MOR);
-        formKart.setLayout(new BorderLayout(0, 12));
-        formKart.setBorder(new EmptyBorder(16, 18, 18, 18));
-
-        JLabel formBaslik = new JLabel("Akıllı ve Manuel Görev Atama");
-        formBaslik.setFont(new Font("SansSerif", Font.BOLD, 14));
-        formBaslik.setForeground(YAZI_BEYAZ);
-        formKart.add(formBaslik, BorderLayout.NORTH);
-
-        JPanel grid = new JPanel(new GridLayout(1, 2, 18, 10));
-        grid.setOpaque(false);
-        txtAtamaGorevId = stilTextField();
-        txtAtamaUyeNo = stilTextField();
-        grid.add(etiketliAlan("Atanacak Görev ID", txtAtamaGorevId));
-        grid.add(etiketliAlan("Hedef Üye No (Manuel Atama İçin)", txtAtamaUyeNo));
-        formKart.add(grid, BorderLayout.CENTER);
-
-        JPanel butonlar = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
-        butonlar.setOpaque(false);
-        GradjanButon btnOtomatik = new GradjanButon("Uygun Üye Öner ve Ata", new Color(16, 185, 129), new Color(5, 150, 105));
-        GradjanButon btnManuel = new GradjanButon("Girilen Üye No ile Ata", new Color(99, 102, 241), new Color(139, 92, 246));
-        butonlar.add(btnOtomatik);
-        butonlar.add(btnManuel);
-        formKart.add(butonlar, BorderLayout.SOUTH);
-
-        txtAtamaLog = new JTextArea();
-        txtAtamaLog.setEditable(false);
-        txtAtamaLog.setBackground(BG_SIDEBAR);
-        txtAtamaLog.setForeground(ACCENT_CYAN);
-        txtAtamaLog.setFont(new Font("Monospaced", Font.PLAIN, 13));
-        txtAtamaLog.setBorder(new EmptyBorder(12, 14, 12, 14));
-        txtAtamaLog.setText(">> Sistem hazır. Görev ID girerek otomatik veya manuel atama yapabilirsiniz.\n");
-
-        JScrollPane logScroll = new JScrollPane(txtAtamaLog);
-        logScroll.setBorder(new LineBorder(KENAR_SADE, 1));
-
-        btnOtomatik.addActionListener(e -> otomatikAtaIslem());
-        btnManuel.addActionListener(e -> manuelAtaIslem());
-
-        sayfa.add(formKart, BorderLayout.NORTH);
-        sayfa.add(logScroll, BorderLayout.CENTER);
-        return sayfa;
-    }
-
-    // ==================== İŞ MANTIĞI (SERVİS + DİZİ UYUMLU) ====================
-    private void uyeEkleIslem() {
-        try {
-            int no = Integer.parseInt(txtUyeNo.getText().trim());
-            String ad = txtUyeAd.getText().trim();
-            String bolum = txtUyeBolum.getText().trim();
-            String alan = txtUyeAlan.getText().trim();
-
-            if (ad.isEmpty()) {
-                mesaj("Ad Soyad boş bırakılamaz.");
-                return;
-            }
-
-            if (servisModu) {
-                Uye yeniUye = new Uye(no, ad, bolum, alan);
-                if (uyeYonetimi.uyeEkle(yeniUye)) {
-                    mesaj("Üye başarıyla eklendi.");
-                    verileriYenile();
-                } else {
-                    mesaj("Üye eklenemedi. Numara veya çalışma alanını kontrol edin.");
-                }
-            } else {
-                diziUyeler[diziUyeSayisi] = new String[]{
-                        String.valueOf(no), ad, bolum, alan,
-                        cmbUyeUygunluk.getSelectedItem().toString(), "0"
-                };
-                diziUyeSayisi++;
-                verileriYenile();
-                mesaj("Üye eklendi.");
-            }
-        } catch (NumberFormatException ex) {
-            mesaj("Üye numarası sayı olmalıdır.");
-        } catch (IllegalArgumentException ex) {
-            mesaj(ex.getMessage());
-        }
-    }
-
-    private void uyeGuncelleIslem() {
-        int r = tblUyeler.getSelectedRow();
-        if (r < 0) {
-            mesaj("Lütfen tablodan güncellenecek üyeyi seçin.");
-            return;
-        }
-        if (servisModu) {
-            mesaj("Servis modunda üye bilgileri sabit ID üzerinden yönetilir; silip yeniden ekleyebilirsiniz.");
-            return;
-        }
-        String hedefNo = uyeModel.getValueAt(r, 0).toString();
-        for (int i = 0; i < diziUyeSayisi; i++) {
-            if (diziUyeler[i][0].equals(hedefNo)) {
-                diziUyeler[i][0] = txtUyeNo.getText().trim();
-                diziUyeler[i][1] = txtUyeAd.getText().trim();
-                diziUyeler[i][2] = txtUyeBolum.getText().trim();
-                diziUyeler[i][3] = txtUyeAlan.getText().trim();
-                diziUyeler[i][4] = cmbUyeUygunluk.getSelectedItem().toString();
-                break;
-            }
-        }
-        verileriYenile();
-        mesaj("Üye bilgileri güncellendi.");
-    }
-
-    private void uyeSilIslem() {
-        try {
-            String noMetin = txtUyeNo.getText().trim();
-            if (noMetin.isEmpty() && tblUyeler.getSelectedRow() >= 0) {
-                noMetin = uyeModel.getValueAt(tblUyeler.getSelectedRow(), 0).toString();
-            }
-            int uyeNo = Integer.parseInt(noMetin);
-
-            if (servisModu) {
-                if (uyeYonetimi.uyeSil(uyeNo)) {
-                    mesaj("Üye silindi.");
-                    verileriYenile();
-                } else {
-                    mesaj("Üye silinemedi. Bulunamamış veya aktif görevi olabilir.");
-                }
-            } else {
-                for (int i = 0; i < diziUyeSayisi; i++) {
-                    if (diziUyeler[i][0].equals(String.valueOf(uyeNo))) {
-                        for (int j = i; j < diziUyeSayisi - 1; j++) {
-                            diziUyeler[j] = diziUyeler[j + 1];
-                        }
-                        diziUyeSayisi--;
-                        break;
-                    }
-                }
-                verileriYenile();
-                mesaj("Üye silindi.");
-            }
-        } catch (NumberFormatException ex) {
-            mesaj("Silmek için tablodan üye seçin veya Üye No girin.");
-        }
-    }
-
-    private void uyeAraIslem() {
-        String aranan = txtUyeAra.getText().trim().toLowerCase();
-        if (aranan.isEmpty()) {
-            uyeTablosunuYenile();
-            return;
-        }
-        uyeModel.setRowCount(0);
-        if (servisModu) {
-            Uye[] liste = uyeYonetimi.uyeleriListele();
-            for (int i = 0; i < liste.length; i++) {
-                String noStr = String.valueOf(liste[i].getUyeNo());
-                if (noStr.contains(aranan) || liste[i].getAdSoyad().toLowerCase().contains(aranan)) {
-                    uyeModel.addRow(new Object[]{
-                            liste[i].getUyeNo(), liste[i].getAdSoyad(), liste[i].getBolum(),
-                            liste[i].getCalismaAlani(), liste[i].isUygun() ? "UYGUN" : "UYGUN_DEGIL",
-                            liste[i].getAktifGorevSayisi()
-                    });
-                }
-            }
-        } else {
-            for (int i = 0; i < diziUyeSayisi; i++) {
-                if (diziUyeler[i][0].toLowerCase().contains(aranan) || diziUyeler[i][1].toLowerCase().contains(aranan)) {
-                    uyeModel.addRow(diziUyeler[i]);
-                }
-            }
-        }
-    }
-
-    private void alanEkleIslem() {
-        try {
-            int id = Integer.parseInt(txtAlanId.getText().trim());
-            String ad = txtAlanAd.getText().trim();
-            if (servisModu) {
-                if (alanYonetimi.calismaAlaniEkle(id, ad)) {
-                    mesaj("Çalışma alanı eklendi.");
-                    verileriYenile();
-                } else {
-                    mesaj("Çalışma alanı eklenemedi.");
-                }
-            } else {
-                diziAlanlar[diziAlanSayisi++] = new String[]{String.valueOf(id), ad, "0"};
-                verileriYenile();
-            }
-        } catch (NumberFormatException ex) {
-            mesaj("Alan ID sayı olmalıdır.");
-        }
-    }
-
-    private void alanGuncelleIslem() {
-        try {
-            int id = Integer.parseInt(txtAlanId.getText().trim());
-            String ad = txtAlanAd.getText().trim();
-            if (servisModu) {
-                if (alanYonetimi.calismaAlaniGuncelle(id, ad)) {
-                    mesaj("Çalışma alanı güncellendi.");
-                    verileriYenile();
-                } else {
-                    mesaj("Alan güncellenemedi.");
-                }
-            } else {
-                for (int i = 0; i < diziAlanSayisi; i++) {
-                    if (diziAlanlar[i][0].equals(String.valueOf(id))) {
-                        diziAlanlar[i][1] = ad;
-                    }
-                }
-                verileriYenile();
-            }
-        } catch (NumberFormatException ex) {
-            mesaj("Alan ID sayı olmalıdır.");
-        }
-    }
-
-    private void alanSilIslem() {
-        try {
-            int id = Integer.parseInt(txtAlanId.getText().trim());
-            if (servisModu) {
-                if (alanYonetimi.calismaAlaniSil(id)) {
-                    mesaj("Çalışma alanı silindi.");
-                    verileriYenile();
-                } else {
-                    mesaj("Alan silinemedi. Üyeleri olabilir.");
-                }
-            } else {
-                for (int i = 0; i < diziAlanSayisi; i++) {
-                    if (diziAlanlar[i][0].equals(String.valueOf(id))) {
-                        for (int j = i; j < diziAlanSayisi - 1; j++) {
-                            diziAlanlar[j] = diziAlanlar[j + 1];
-                        }
-                        diziAlanSayisi--;
-                        break;
-                    }
-                }
-                verileriYenile();
-            }
-        } catch (NumberFormatException ex) {
-            mesaj("Alan ID sayı olmalıdır.");
-        }
-    }
-
-    private void gorevEkleIslem() {
-        try {
-            int id = Integer.parseInt(txtGorevId.getText().trim());
-            String ad = txtGorevAd.getText().trim();
-            String aciklama = txtGorevAciklama.getText().trim();
-            int gun = Integer.parseInt(txtGun.getText().trim());
-            int ay = Integer.parseInt(txtAy.getText().trim());
-            int yil = Integer.parseInt(txtYil.getText().trim());
-
-            if (servisModu) {
-                Gorev yeniGorev = new Gorev(id, ad, aciklama, gun, ay, yil);
-                if (gorevYonetimi.gorevEkle(yeniGorev)) {
-                    mesaj("Görev eklendi.");
-                    verileriYenile();
-                } else {
-                    mesaj("Görev eklenemedi.");
-                }
-            } else {
-                diziGorevler[diziGorevSayisi++] = new String[]{
-                        String.valueOf(id), ad, aciklama, gun + "/" + ay + "/" + yil, "Bekliyor", "Atanmamış"
-                };
-                verileriYenile();
-            }
-        } catch (NumberFormatException ex) {
-            mesaj("ID ve tarih alanları sayı olmalıdır.");
-        } catch (IllegalArgumentException ex) {
-            mesaj(ex.getMessage());
-        }
-    }
-
-    private void gorevTamamlaIslem() {
-        try {
-            int id = Integer.parseInt(txtGorevId.getText().trim());
-            if (servisModu) {
-                if (gorevYonetimi.durumGuncelle(id, 2)) {
-                    mesaj("Görev tamamlandı.");
-                    verileriYenile();
-                } else {
-                    mesaj("Görev durumu değiştirilemedi.");
-                }
-            } else {
-                for (int i = 0; i < diziGorevSayisi; i++) {
-                    if (diziGorevler[i][0].equals(String.valueOf(id))) {
-                        diziGorevler[i][4] = "Tamamlandı";
-                    }
-                }
-                verileriYenile();
-            }
-        } catch (NumberFormatException ex) {
-            mesaj("Görev ID sayı olmalıdır.");
-        }
-    }
-
-    private void gorevSilIslem() {
-        try {
-            int id = Integer.parseInt(txtGorevId.getText().trim());
-            if (servisModu) {
-                if (gorevYonetimi.gorevSil(id)) {
-                    mesaj("Görev silindi.");
-                    verileriYenile();
-                } else {
-                    mesaj("Görev silinemedi.");
-                }
-            } else {
-                for (int i = 0; i < diziGorevSayisi; i++) {
-                    if (diziGorevler[i][0].equals(String.valueOf(id))) {
-                        for (int j = i; j < diziGorevSayisi - 1; j++) {
-                            diziGorevler[j] = diziGorevler[j + 1];
-                        }
-                        diziGorevSayisi--;
-                        break;
-                    }
-                }
-                verileriYenile();
-            }
-        } catch (NumberFormatException ex) {
-            mesaj("Görev ID sayı olmalıdır.");
-        }
-    }
-
-    private void otomatikAtaIslem() {
-        try {
-            int gorevId = Integer.parseInt(txtAtamaGorevId.getText().trim());
-            if (servisModu) {
-                Uye onerilen = atamaServisi.uygunUyeOner(gorevId);
-                if (onerilen == null) {
-                    mesaj("Bu görev için uygun üye bulunamadı.");
-                    return;
-                }
-                int onay = JOptionPane.showConfirmDialog(this,
-                        onerilen.getAdSoyad() + " isimli üye göreve atansın mı?",
-                        "Görev Atama Onayı", JOptionPane.YES_NO_OPTION);
-                if (onay == JOptionPane.YES_OPTION && atamaServisi.gorevAta(gorevId, onerilen.getUyeNo(), true)) {
-                    txtAtamaLog.append("[OTOMATİK ATAMA] Görev #" + gorevId + " -> " + onerilen.getAdSoyad() + "\n");
-                    verileriYenile();
-                }
-            } else {
-                txtAtamaLog.append("[ATAMA] Görev #" + gorevId + " uygun üyeye atandı.\n");
-            }
-        } catch (NumberFormatException ex) {
-            mesaj("Geçerli bir Görev ID girin.");
-        }
-    }
-
-    private void manuelAtaIslem() {
-        try {
-            int gorevId = Integer.parseInt(txtAtamaGorevId.getText().trim());
-            int uyeNo = Integer.parseInt(txtAtamaUyeNo.getText().trim());
-            if (servisModu) {
-                if (atamaServisi.gorevAta(gorevId, uyeNo, true)) {
-                    txtAtamaLog.append("[MANUEL ATAMA] Görev #" + gorevId + " -> Üye #" + uyeNo + "\n");
-                    verileriYenile();
-                } else {
-                    mesaj("Atama yapılamadı. Üye uygun olmayabilir.");
-                }
-            } else {
-                txtAtamaLog.append("[MANUEL ATAMA] Görev #" + gorevId + " -> Üye #" + uyeNo + "\n");
-            }
-        } catch (NumberFormatException ex) {
-            mesaj("Görev ID ve Üye No sayı olmalıdır.");
-        }
-    }
-
-    // ==================== TABLO VE KPI KARTLARI GÜNCELLEME ====================
-    private void verileriYenile() {
-        uyeTablosunuYenile();
-        alanTablosunuYenile();
-        gorevTablosunuYenile();
-        kpiKartlariniGuncelle();
-    }
-
-    private void uyeTablosunuYenile() {
-        uyeModel.setRowCount(0);
-        if (servisModu) {
-            Uye[] uyeler = uyeYonetimi.uyeleriListele();
-            for (int i = 0; i < uyeler.length; i++) {
-                Uye u = uyeler[i];
-                uyeModel.addRow(new Object[]{
-                        u.getUyeNo(),
-                        u.getAdSoyad(),
-                        u.getBolum(),
-                        u.getCalismaAlani(),
-                        u.isUygun() ? "UYGUN" : "UYGUN_DEGIL",
-                        u.getAktifGorevSayisi()
-                });
-            }
-        } else {
-            for (int i = 0; i < diziUyeSayisi; i++) {
-                uyeModel.addRow(diziUyeler[i]);
-            }
-        }
-    }
-
-    private void alanTablosunuYenile() {
-        alanModel.setRowCount(0);
-        if (servisModu) {
-            CalismaAlani[] alanlar = alanYonetimi.calismaAlanlariniGetir();
-            for (int i = 0; i < alanlar.length; i++) {
-                alanModel.addRow(new Object[]{
-                        alanlar[i].getAlanId(),
-                        alanlar[i].getAlanAdi(),
-                        alanlar[i].getUyeSayisi()
-                });
-            }
-        } else {
-            for (int i = 0; i < diziAlanSayisi; i++) {
-                alanModel.addRow(diziAlanlar[i]);
-            }
-        }
-    }
-
-    private void gorevTablosunuYenile() {
-        gorevModel.setRowCount(0);
-        if (servisModu) {
-            GorevRepository.GorevNode gecici = gorevRepository.getBas();
-            while (gecici != null) {
-                Gorev g = gecici.veri;
-                String durum = (g.getDurum() == 0) ? "Bekliyor" : (g.getDurum() == 1 ? "Devam Ediyor" : "Tamamlandı");
-                String sorumlu = (g.getSorumluUye() != null) ? g.getSorumluUye().getAdSoyad() : "Atanmamış";
-                gorevModel.addRow(new Object[]{
-                        g.getGorevId(), g.getGorevAdi(), g.getAciklama(),
-                        g.getGun() + "/" + g.getAy() + "/" + g.getYil(), durum, sorumlu
-                });
-                gecici = gecici.sonraki;
-            }
-        } else {
-            for (int i = 0; i < diziGorevSayisi; i++) {
-                gorevModel.addRow(diziGorevler[i]);
-            }
-        }
-    }
-
-    private void kpiKartlariniGuncelle() {
-        int toplamUye = uyeModel.getRowCount();
-        int aktifUye = 0;
-        for (int i = 0; i < toplamUye; i++) {
-            if ("UYGUN".equalsIgnoreCase(uyeModel.getValueAt(i, 4).toString())) {
-                aktifUye++;
-            }
-        }
-
-        int toplamGorev = gorevModel.getRowCount();
-        int bitenGorev = 0;
-        int aktifGorev = 0;
-        for (int i = 0; i < toplamGorev; i++) {
-            String d = gorevModel.getValueAt(i, 4).toString();
-            if (d.toLowerCase().contains("tamam")) {
-                bitenGorev++;
-            } else {
-                aktifGorev++;
-            }
-        }
-
-        int doluluk = (toplamUye == 0) ? 0 : (aktifUye * 100) / toplamUye;
-
-        lblToplamUyeDeger.setText(String.valueOf(toplamUye));
-        lblAktifGorevDeger.setText(String.valueOf(aktifGorev));
-        lblDolulukDeger.setText("%" + doluluk);
-        lblSidebarAktifUye.setText(String.valueOf(aktifUye));
-        lblSidebarBitenGorev.setText(String.valueOf(bitenGorev));
-    }
-
-    private void ornekVerileriYukle() {
-        diziAlanlar[0] = new String[]{"1", "Yazılım Geliştirme", "1"};
-        diziAlanlar[1] = new String[]{"2", "Etkinlik & Organizasyon", "1"};
-        diziAlanSayisi = 2;
-
-        diziUyeler[0] = new String[]{"101", "Ali Yılmaz", "Bilgisayar Müh.", "Yazılım Geliştirme", "UYGUN", "0"};
-        diziUyeler[1] = new String[]{"102", "Merve Kaya", "Yazılım Müh.", "Etkinlik & Organizasyon", "UYGUN", "1"};
-        diziUyeSayisi = 2;
-
-        diziGorevler[0] = new String[]{"1", "Arayüz Tasarımı", "Swing arayüz geliştirme", "15/12/2026", "Devam Ediyor", "Merve Kaya"};
-        diziGorevSayisi = 1;
-    }
-
-    private void mesaj(String metin) {
-        JOptionPane.showMessageDialog(this, metin);
     }
 
     // ==================== ÖZEL STİL BİLEŞENLERİ ====================
@@ -1042,6 +1167,14 @@ public class CampusHubArayuz extends JFrame {
 
     private JComboBox<String> stilComboBox(String[] ogeler) {
         JComboBox<String> cmb = new JComboBox<>(ogeler);
+        // Koyu temada ok işareti görünsün diye beyaz çizilir
+        cmb.setUI(new BasicComboBoxUI() {
+            @Override
+            protected JButton createArrowButton() {
+                return new BasicArrowButton(SwingConstants.SOUTH, BG_INPUT, BG_INPUT, YAZI_BEYAZ, BG_INPUT);
+            }
+        });
+        cmb.setBorder(new LineBorder(KENAR_SADE, 1));
         cmb.setBackground(BG_INPUT);
         cmb.setForeground(YAZI_BEYAZ);
         cmb.setFont(new Font("SansSerif", Font.BOLD, 12));
@@ -1076,6 +1209,8 @@ public class CampusHubArayuz extends JFrame {
                     c.setBackground(row % 2 == 0 ? BG_TABLO_TEK : BG_TABLO_CIFT);
                 }
                 c.setForeground(YAZI_BEYAZ);
+                // Sütuna sığmayan yazı fareyle üstüne gelince görünür
+                c.setToolTipText("" + value);
                 return c;
             }
         });
@@ -1215,9 +1350,10 @@ public class CampusHubArayuz extends JFrame {
             JPanel hucre = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 6));
             hucre.setBackground(isSelected ? BG_SECILI : (row % 2 == 0 ? BG_TABLO_TEK : BG_TABLO_CIFT));
 
-            String metin = value != null ? value.toString() : "";
-            boolean olumlu = metin.equalsIgnoreCase("UYGUN") || metin.equalsIgnoreCase("Tamamlandı");
-            Color rozetRenk = olumlu ? ACCENT_YESIL : (metin.contains("DEGIL") ? ACCENT_KIRMIZI : ACCENT_AMBER);
+            String metin = "" + value;
+            boolean olumlu = VeriDeposu.esitMi(metin, UYGUN_YAZI)
+                    || VeriDeposu.esitMi(metin, DURUMLAR[2]);
+            Color rozetRenk = olumlu ? ACCENT_YESIL : (VeriDeposu.esitMi(metin, UYGUN_DEGIL_YAZI) ? ACCENT_KIRMIZI : ACCENT_AMBER);
 
             JLabel rozet = new JLabel(metin) {
                 @Override
@@ -1246,7 +1382,7 @@ public class CampusHubArayuz extends JFrame {
             JPanel hucre = new JPanel(new FlowLayout(FlowLayout.LEFT, 14, 6));
             hucre.setBackground(isSelected ? BG_SECILI : (row % 2 == 0 ? BG_TABLO_TEK : BG_TABLO_CIFT));
 
-            String metin = value != null ? value.toString() : "0";
+            String metin = "" + value;
             JLabel rozet = new JLabel(metin, SwingConstants.CENTER) {
                 @Override
                 protected void paintComponent(Graphics g) {
