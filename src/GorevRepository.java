@@ -89,8 +89,10 @@ public class GorevRepository {
             return false;
         }
 
-        // Görev bir üyeye atanmışsa önce atama kaldırılmalı
-        if (bulunan.getSorumluUye() != null) {
+        // Tamamlanmamış görev bir üyeye atanmışsa önce atama kaldırılmalı
+        if (bulunan.getSorumluSayisi() > 0 &&
+            bulunan.getDurum() != 2) {
+
             return false;
         }
 
@@ -135,11 +137,9 @@ public class GorevRepository {
             return false;
         }
 
-        bulunan.gorevBilgileriniGuncelle(
+        return bulunan.gorevBilgileriniGuncelle(
                 ad, aciklama, gun, ay, yil
         );
-
-        return true;
     }
 
     // Bütün görevleri listeleme
@@ -160,6 +160,22 @@ public class GorevRepository {
 
             gecici = gecici.sonraki;
         }
+    }
+
+    // Bütün görevleri dizi olarak döndürür
+    public Gorev[] tumunuGetir() {
+
+        Gorev[] sonuc = new Gorev[gorevSayisi];
+        GorevNode gecici = bas;
+        int i = 0;
+
+        while (gecici != null) {
+            sonuc[i] = gecici.veri;
+            i++;
+            gecici = gecici.sonraki;
+        }
+
+        return sonuc;
     }
 
     // Görev sayısını döndürür
