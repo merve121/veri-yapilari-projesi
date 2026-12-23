@@ -20,7 +20,7 @@ public class GorevAtamaServisi {
     private UyeYonetimi uyeYonetimi;
 
     // Bir üyenin alabileceği en fazla aktif görev
-    private final int LIMIT = 3;
+    private final int LIMIT = 2;
 
     public GorevAtamaServisi(
             GorevRepository gorevRepository,
@@ -31,90 +31,59 @@ public class GorevAtamaServisi {
         bas = null;
     }
 
-    // Görev daha önce atanmış mı?
-    private boolean gorevAtanmisMi(int gorevId) {
-
-        AtamaNode gecici = bas;
-
-        while (gecici != null) {
-
-            if (gecici.gorev.getGorevId() == gorevId) {
-                return true;
-            }
-
-            gecici = gecici.sonraki;
-        }
-
-        return false;
-    }
-
-    // Göreve en uygun üyeyi bulur
-    public Uye uygunUyeOner(int gorevId) {
+    // Göreve önerilecek üyeleri bulur: görev alabilecek üyelerden
+    // aktif görev sayısı EN AZ olanların hepsi (eşitlik olabilir)
+    public Uye[] uygunUyeleriOner(int gorevId) {
 
         Gorev gorev = gorevRepository.gorevBul(gorevId);
 
-        if (gorev == null || gorev.getDurum() == 2) {
-            return null;
+        if (gorev == null || gorev.getDurum() == 2 ||
+            gorev.getSorumluSayisi() == Gorev.MAKS_SORUMLU) {
+
+            return new Uye[0];
         }
 
-        if (gorevAtanmisMi(gorevId)) {
-            return null;
-        }
+        Uye[] adaylar = uygunUyeleriGetir();
+        int enAz = -1;
+        int sayac = 0;
 
-        Uye[] uyeler = uyeYonetimi.uyeleriListele();
-        Uye secilenUye = null;
+        // En az görev sayısını ve bu sayıya sahip üye adedini bul
+        for (int i = 0; i < adaylar.length; i++) {
 
-        for (int i = 0; i < uyeler.length; i++) {
+            // Görevin şimdiki sorumluları tekrar önerilmez
+            if (gorev.sorumluMu(adaylar[i])) {
+                continue;
+            }
 
-            Uye uye = uyeler[i];
+            int gorevSayisi = adaylar[i].getAktifGorevSayisi();
 
-            if (uye != null &&
-                uye.isUygun() &&
-                uye.getAktifGorevSayisi() < LIMIT) {
-
-                if (secilenUye == null ||
-                    uye.getAktifGorevSayisi()
-                    < secilenUye.getAktifGorevSayisi()) {
-
-                    secilenUye = uye;
-                }
+            if (enAz == -1 || gorevSayisi < enAz) {
+                enAz = gorevSayisi;
+                sayac = 1;
+            } else if (gorevSayisi == enAz) {
+                sayac++;
             }
         }
 
-        return secilenUye;
+        Uye[] sonuc = new Uye[sayac];
+        int k = 0;
+
+        for (int i = 0; i < adaylar.length; i++) {
+
+            if (!gorev.sorumluMu(adaylar[i]) &&
+                adaylar[i].getAktifGorevSayisi() == enAz) {
+
+                sonuc[k] = adaylar[i];
+                k++;
+            }
+        }
+
+        return sonuc;
     }
 
-    // Kullanıcı onay verirse görev ataması yapar
-    public boolean gorevAta(
-            int gorevId,
-            int uyeNo,
-            boolean onay) {
-
-        if (!onay) {
-            return false;
-        }
-
-        Gorev gorev = gorevRepository.gorevBul(gorevId);
-
-        if (gorev == null || gorev.getDurum() == 2) {
-            return false;
-        }
-
-        if (gorevAtanmisMi(gorevId)) {
-            return false;
-        }
-
-        Uye uye = uyeYonetimi.uyeNoIleAra(uyeNo);
-
-        if (uye == null) {
-            return false;
-        }
-
-        if (!uye.isUygun() ||
-            uye.getAktifGorevSayisi() >= LIMIT) {
-
-            return false;
-        }
+    // Her düğüm bir görev-üye çiftidir; 3 sorumlulu görevin 3 düğümü olur.
+    // Atamayı listenin sonuna ekler ve üyenin görev sayısını artırır
+    private void atamaEkle(Gorev gorev, Uye uye) {
 
         AtamaNode yeni = new AtamaNode(gorev, uye);
 
@@ -133,24 +102,60 @@ public class GorevAtamaServisi {
             gecici.sonraki = yeni;
         }
 
-        gorev.setSorumluUye(uye);
         uye.gorevArttir();
+    }
+
+    // Kullanıcı onay verirse görev ataması yapar
+    public boolean gorevAta(
+            int gorevId,
+            int uyeNo,
+            boolean onay) {
+
+        if (!onay) {
+            return false;
+        }
+
+        Gorev gorev = gorevRepository.gorevBul(gorevId);
+
+        if (gorev == null || gorev.getDurum() == 2) {
+            return false;
+        }
+
+        // Görevde boş sorumlu yeri kalmadıysa atama yapılmaz
+        if (gorev.getSorumluSayisi() == Gorev.MAKS_SORUMLU) {
+            return false;
+        }
+
+        Uye uye = uyeYonetimi.uyeNoIleAra(uyeNo);
+
+        // Aynı üye aynı göreve iki kez atanmaz
+        if (uye == null || gorev.sorumluMu(uye)) {
+            return false;
+        }
+
+        if (!uye.isUygun() ||
+            uye.getAktifGorevSayisi() >= LIMIT) {
+
+            return false;
+        }
+
+        gorev.sorumluEkle(uye);
+        atamaEkle(gorev, uye);
 
         return true;
     }
 
-    // Görev atamasını siler
-    public boolean gorevAtamasiniSil(int gorevId) {
+    // Bir üyenin atamasını listeden çıkarır, görev sayısını azaltır
+    private boolean atamaCikar(Gorev gorev, Uye uye) {
 
         AtamaNode gecici = bas;
         AtamaNode onceki = null;
 
         while (gecici != null) {
 
-            if (gecici.gorev.getGorevId() == gorevId) {
+            if (gecici.gorev == gorev && gecici.uye == uye) {
 
-                gecici.uye.gorevAzalt();
-                gecici.gorev.setSorumluUye(null);
+                uye.gorevAzalt();
 
                 if (onceki == null) {
                     bas = gecici.sonraki;
@@ -168,59 +173,128 @@ public class GorevAtamaServisi {
         return false;
     }
 
-    // Görevi başka bir üyeye aktarır
-    public boolean gorevYenidenAta(
-            int gorevId,
-            int yeniUyeNo) {
+    // Seçilen üyeyi görevden çıkarır, diğer sorumlular kalır
+    public boolean gorevAtamasiniSil(int gorevId, int uyeNo) {
 
-        AtamaNode gecici = bas;
+        Gorev gorev = gorevRepository.gorevBul(gorevId);
+        Uye uye = uyeYonetimi.uyeNoIleAra(uyeNo);
 
-        while (gecici != null) {
-
-            if (gecici.gorev.getGorevId() == gorevId) {
-
-                // Tamamlanmış görev yeniden atanamaz
-                if (gecici.gorev.getDurum() == 2) {
-                    return false;
-                }
-
-                Uye yeniUye =
-                    uyeYonetimi.uyeNoIleAra(yeniUyeNo);
-
-                if (yeniUye == null) {
-                    return false;
-                }
-
-                if (!yeniUye.isUygun()) {
-                    return false;
-                }
-
-                // Aynı üyeye tekrar atama yapılmaz
-                if (gecici.uye.getUyeNo() == yeniUyeNo) {
-                    return true;
-                }
-
-                if (yeniUye.getAktifGorevSayisi() >= LIMIT) {
-                    return false;
-                }
-
-                // Eski üyenin görev sayısını azalt
-                gecici.uye.gorevAzalt();
-
-                // Yeni üyenin görev sayısını artır
-                yeniUye.gorevArttir();
-
-                // Atama kaydını değiştir
-                gecici.uye = yeniUye;
-                gecici.gorev.setSorumluUye(yeniUye);
-
-                return true;
-            }
-
-            gecici = gecici.sonraki;
+        if (gorev == null || !gorev.sorumluCikar(uye)) {
+            return false;
         }
 
-        return false;
+        // Tamamlanmış görevin aktif ataması yoktur, bu adım bir şey yapmaz
+        atamaCikar(gorev, uye);
+
+        return true;
+    }
+
+    // Görev tamamlandı: bütün sorumluların aktif görev sayısı azalır,
+    // ama kimlerin yaptığı görev üzerinde kayıtlı kalır
+    public void gorevTamamlandi(int gorevId) {
+
+        Gorev gorev = gorevRepository.gorevBul(gorevId);
+
+        if (gorev == null) {
+            return;
+        }
+
+        Uye[] sorumlular = gorev.getSorumlular();
+
+        for (int i = 0; i < sorumlular.length; i++) {
+            atamaCikar(gorev, sorumlular[i]);
+        }
+    }
+
+    // Tamamlanmış görev yeniden açılırken eski sorumlularına geri verilir.
+    // Sorumlulardan biri bile artık görev alamıyorsa false döner.
+    public boolean gorevYenidenAcilsin(Gorev gorev) {
+
+        Uye[] sorumlular = gorev.getSorumlular();
+
+        for (int i = 0; i < sorumlular.length; i++) {
+            if (!sorumlular[i].isUygun() ||
+                sorumlular[i].getAktifGorevSayisi() >= LIMIT) {
+
+                return false;
+            }
+        }
+
+        for (int i = 0; i < sorumlular.length; i++) {
+            atamaEkle(gorev, sorumlular[i]);
+        }
+
+        return true;
+    }
+
+    // Dosyadan okunan atamayı geri kurar. Üye sonradan "uygun değil"
+    // yapılmış olabilir, bu yüzden uygunluk kontrolü yapılmaz.
+    public void kayitliAtamayiYukle(Gorev gorev, Uye uye) {
+
+        // Tamamlanmış görev, üyenin aktif görev sayısına eklenmez
+        if (gorev.sorumluEkle(uye) && gorev.getDurum() != 2) {
+            atamaEkle(gorev, uye);
+        }
+    }
+
+    // Aktif görevi olmayan üyeyi siler ve
+    // tamamladığı eski görevlerdeki sorumlu bilgisini temizler
+    public boolean uyeSil(int uyeNo) {
+
+        Uye uye = uyeYonetimi.uyeNoIleAra(uyeNo);
+
+        if (!uyeYonetimi.uyeSil(uyeNo)) {
+            return false;
+        }
+
+        Gorev[] gorevler = gorevRepository.tumunuGetir();
+
+        for (int i = 0; i < gorevler.length; i++) {
+            gorevler[i].sorumluCikar(uye);
+        }
+
+        return true;
+    }
+
+    public int getLimit() {
+        return LIMIT;
+    }
+
+    // Görevin sorumlularından birini başka bir üyeyle değiştirir.
+    // Eski üyenin görev sayısı azalır, yeni üyeninki artar.
+    public boolean gorevYenidenAta(
+            int gorevId,
+            int eskiUyeNo,
+            int yeniUyeNo) {
+
+        Gorev gorev = gorevRepository.gorevBul(gorevId);
+        Uye eskiUye = uyeYonetimi.uyeNoIleAra(eskiUyeNo);
+        Uye yeniUye = uyeYonetimi.uyeNoIleAra(yeniUyeNo);
+
+        // Tamamlanmış görev yeniden atanamaz
+        if (gorev == null || gorev.getDurum() == 2) {
+            return false;
+        }
+
+        if (!gorev.sorumluMu(eskiUye) ||
+            yeniUye == null || gorev.sorumluMu(yeniUye)) {
+
+            return false;
+        }
+
+        if (!yeniUye.isUygun() ||
+            yeniUye.getAktifGorevSayisi() >= LIMIT) {
+
+            return false;
+        }
+
+        gorev.sorumluCikar(eskiUye);
+        atamaCikar(gorev, eskiUye);
+
+        gorev.sorumluEkle(yeniUye);
+        atamaEkle(gorev, yeniUye);
+
+        return true;
     }
 
     // Görev alabilecek üyeleri getirir
