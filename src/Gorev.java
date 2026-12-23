@@ -13,7 +13,11 @@ public class Gorev {
     // 2 = Tamamlandı
     private int durum;
 
-    private Uye sorumluUye;
+    // Bir görevde en fazla 3 sorumlu üye olabilir
+    public static final int MAKS_SORUMLU = 3;
+
+    private Uye[] sorumlular;
+    private int sorumluSayisi;
 
     // Constructor
     public Gorev(int gorevId, String gorevAdi,
@@ -21,19 +25,19 @@ public class Gorev {
                  int ay, int yil) {
 
         if (gorevId <= 0) {
-            throw new IllegalArgumentException("Gorev ID pozitif olmalidir.");
+            throw new IllegalArgumentException("Görev ID pozitif bir sayı olmalıdır.");
         }
 
         if (metinBosMu(gorevAdi)) {
-            throw new IllegalArgumentException("Gorev adi bos olamaz.");
+            throw new IllegalArgumentException("Görev adı boş olamaz.");
         }
 
         if (metinBosMu(aciklama)) {
-            throw new IllegalArgumentException("Gorev aciklamasi bos olamaz.");
+            throw new IllegalArgumentException("Görev açıklaması boş olamaz.");
         }
 
         if (!tarihGecerliMi(gun, ay, yil)) {
-            throw new IllegalArgumentException("Gecersiz teslim tarihi.");
+            throw new IllegalArgumentException("Teslim tarihi geçersiz.");
         }
 
         this.gorevId = gorevId;
@@ -45,7 +49,8 @@ public class Gorev {
         this.yil = yil;
 
         this.durum = 0;
-        this.sorumluUye = null;
+        this.sorumlular = new Uye[MAKS_SORUMLU];
+        this.sorumluSayisi = 0;
     }
 
     public int getGorevId() {
@@ -76,17 +81,75 @@ public class Gorev {
         return durum;
     }
 
-    public Uye getSorumluUye() {
-        return sorumluUye;
+    public int getSorumluSayisi() {
+        return sorumluSayisi;
     }
 
-    // Göreve sorumlu üye atar
-    public void setSorumluUye(Uye sorumluUye) {
-        this.sorumluUye = sorumluUye;
+    // Sorumlu üyeleri dizi olarak döndürür
+    public Uye[] getSorumlular() {
+
+        Uye[] sonuc = new Uye[sorumluSayisi];
+
+        for (int i = 0; i < sorumluSayisi; i++) {
+            sonuc[i] = sorumlular[i];
+        }
+
+        return sonuc;
     }
 
-    // Görev bilgilerini günceller
-    public void gorevBilgileriniGuncelle(
+    // Üyenin sorumlular dizisindeki yeri, yoksa -1
+    private int sorumluIndeksi(Uye uye) {
+
+        for (int i = 0; i < sorumluSayisi; i++) {
+            if (sorumlular[i] == uye) {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
+    // Üye bu görevin sorumlularından biri mi?
+    public boolean sorumluMu(Uye uye) {
+        return sorumluIndeksi(uye) != -1;
+    }
+
+    // Göreve sorumlu ekler. Yer yoksa veya üye zaten ekliyse false döner
+    public boolean sorumluEkle(Uye uye) {
+
+        if (uye == null || sorumluSayisi == MAKS_SORUMLU ||
+            sorumluMu(uye)) {
+
+            return false;
+        }
+
+        sorumlular[sorumluSayisi] = uye;
+        sorumluSayisi++;
+
+        return true;
+    }
+
+    // Üyeyi sorumlulardan çıkarır, sağdakileri sola kaydırır
+    public boolean sorumluCikar(Uye uye) {
+
+        int indeks = sorumluIndeksi(uye);
+
+        if (indeks == -1) {
+            return false;
+        }
+
+        for (int i = indeks; i < sorumluSayisi - 1; i++) {
+            sorumlular[i] = sorumlular[i + 1];
+        }
+
+        sorumlular[sorumluSayisi - 1] = null;
+        sorumluSayisi--;
+
+        return true;
+    }
+
+    // Görev bilgilerini günceller, bilgiler geçersizse false döner
+    public boolean gorevBilgileriniGuncelle(
             String yeniAd,
             String yeniAciklama,
             int yeniGun,
@@ -97,7 +160,7 @@ public class Gorev {
             metinBosMu(yeniAciklama) ||
             !tarihGecerliMi(yeniGun, yeniAy, yeniYil)) {
 
-            return;
+            return false;
         }
 
         this.gorevAdi = yeniAd;
@@ -106,6 +169,8 @@ public class Gorev {
         this.gun = yeniGun;
         this.ay = yeniAy;
         this.yil = yeniYil;
+
+        return true;
     }
 
     // Görev durumunu değiştirir
