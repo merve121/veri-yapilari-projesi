@@ -1,51 +1,63 @@
-
+import java.io.IOException;
+import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
+import javax.swing.UIManager;
 
 public class Main {
 
     public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> baslat());
+    }
+
+    private static void baslat() {
+
+        // Onay pencerelerinin butonları Türkçe görünsün
+        UIManager.put("OptionPane.yesButtonText", "Evet");
+        UIManager.put("OptionPane.noButtonText", "Hayır");
+        UIManager.put("OptionPane.okButtonText", "Tamam");
+        UIManager.put("OptionPane.cancelButtonText", "Vazgeç");
 
         CalismaAlaniYonetimi calismaAlaniYonetimi =
                 new CalismaAlaniYonetimi();
 
-        UyeYonetimi uyeYonetimi =
-                new UyeYonetimi();
+        UyeYonetimi uyeYonetimi = new UyeYonetimi();
+        uyeYonetimi.setCalismaAlaniYonetimi(calismaAlaniYonetimi);
 
-        uyeYonetimi.setCalismaAlaniYonetimi(
-                calismaAlaniYonetimi);
-
-        // Kayıtlı çalışma alanı ve üyeleri dosyadan yükle
-        VeriDeposu.yukle(calismaAlaniYonetimi, uyeYonetimi);
-
-        // Program kapanırken verileri dosyaya kaydet
-        Runtime.getRuntime().addShutdownHook(new Thread(() ->
-                VeriDeposu.kaydet(calismaAlaniYonetimi, uyeYonetimi)));
-
-        GorevRepository gorevRepository =
-                new GorevRepository();
+        GorevRepository gorevRepository = new GorevRepository();
 
         GorevAtamaServisi gorevAtamaServisi =
-                new GorevAtamaServisi(
-                        gorevRepository,
-                        uyeYonetimi);
+                new GorevAtamaServisi(gorevRepository, uyeYonetimi);
 
         GorevYonetimService gorevYonetimService =
                 new GorevYonetimService(
-                        gorevRepository,
-                        gorevAtamaServisi);
+                        gorevRepository, gorevAtamaServisi);
 
-        SwingUtilities.invokeLater(() -> {
+        VeriDeposu veriDeposu = new VeriDeposu(
+                calismaAlaniYonetimi, uyeYonetimi,
+                gorevRepository, gorevAtamaServisi);
 
-            CampusHubArayuz arayuz =
-                    new CampusHubArayuz(
-                            uyeYonetimi,
-                            calismaAlaniYonetimi,
-                            gorevYonetimService,
-                            gorevAtamaServisi,
-                            gorevRepository);
+        // İlk açılış: dosyadaki veriler topluca veri yapılarına yüklenir
+        try {
+            veriDeposu.yukle();
 
-            arayuz.setVisible(true);
-        });
+        } catch (IOException e) {
+            // Boş veriyle açılıp dosyanın üzerine yazmamak için çık
+            JOptionPane.showMessageDialog(null,
+                    "Veri dosyaları okunamadı, program kapatılıyor.");
+            System.exit(1);
+        }
+
+        CampusHubArayuz arayuz = new CampusHubArayuz(
+                uyeYonetimi, calismaAlaniYonetimi,
+                gorevYonetimService, gorevAtamaServisi, veriDeposu);
+
+        arayuz.setVisible(true);
+
+        if (veriDeposu.getAtlananSatir() > 0) {
+            JOptionPane.showMessageDialog(arayuz,
+                    veriDeposu.getAtlananSatir()
+                    + " bozuk satır yüklenemedi. Değişiklik yapmadan önce"
+                    + " .chub dosyalarını yedekleyin.");
+        }
     }
 }
-
