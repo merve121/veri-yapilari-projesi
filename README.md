@@ -1,6 +1,6 @@
 # veri-yapilari-projesi
 Veri yapıları projesi 
-## ekip üyeleri ve iş bölümü
+## EKİP ÜYELERİ VE GÖREV ÖZETLERİ ##
 1) Nisanur Sezer: CalismaAlani.java,CalısmaAlaniYonetimi.java ve CalismaAlaniRepository sınıflarının tasarlanması ve gerekli metotların yazılması.
 
 2) Merve Polat: Gorev.java ,GorevYonetimi.java ve GorevRepository.java sınıflarının oluşturulup tasarlanması, görev bilgilerinin ve durumlarının yönetilmesi için gerekli değişken ve metodların yazılması
@@ -15,6 +15,6 @@ Veri yapıları projesi
 
 
 
-## proje isim ve tanım ##
+## PROJE İSİM-TANIM ##
 İsim: Campus-Hub Öğrenci Topluluğu Üye Yönetim Uygulaması
 Tanım: Öğrenci topluluklarının üyelerini , görevlerini ve görev dağılımlarını yönetmek amacıyla geliştirilen Java tabanlı bir konsol uygulamasıdır.
