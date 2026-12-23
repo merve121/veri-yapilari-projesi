@@ -17,4 +17,5 @@ Veri yapıları projesi
 
 ## PROJE İSİM-TANIM ##
 İsim: Campus-Hub Öğrenci Topluluğu Üye Yönetim Uygulaması
+
 Tanım: Öğrenci topluluklarının üyelerini , görevlerini ve görev dağılımlarını yönetmek amacıyla geliştirilen Java tabanlı bir konsol uygulamasıdır.
