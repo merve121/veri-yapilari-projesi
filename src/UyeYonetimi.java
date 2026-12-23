@@ -413,6 +413,11 @@ public class UyeYonetimi {
 
         char kucuk = kucukHarfeCevir(c);
 
+        // Boşluk bütün harflerden önce gelir: "Ali Can" < "Alican"
+        if (kucuk == ' ') {
+            return -1;
+        }
+
         for (int i = 0; i < TURKCE_ALFABE.length(); i++) {
 
             if (TURKCE_ALFABE.charAt(i) == kucuk) {
