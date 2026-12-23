@@ -1,4 +1,3 @@
-
 public class GorevYonetimService {
 
     private GorevRepository repository;
@@ -49,33 +48,8 @@ public class GorevYonetimService {
             int id, String ad, String aciklama,
             int gun, int ay, int yil) {
 
-        Gorev bulunan = repository.gorevBul(id);
-
-        if (bulunan == null || ad == null || aciklama == null) {
-            return false;
-        }
-
-        int eskiGun = bulunan.getGun();
-        int eskiAy = bulunan.getAy();
-        int eskiYil = bulunan.getYil();
-
-        String eskiAd = bulunan.getGorevAdi();
-        String eskiAciklama = bulunan.getAciklama();
-
-        bulunan.gorevBilgileriniGuncelle(
-                ad, aciklama, gun, ay, yil
-        );
-
-        if (bulunan.getGun() == eskiGun &&
-            bulunan.getAy() == eskiAy &&
-            bulunan.getYil() == eskiYil &&
-            metinEsitMi(bulunan.getGorevAdi(), eskiAd) &&
-            metinEsitMi(bulunan.getAciklama(), eskiAciklama)) {
-
-            return false;
-        }
-
-        return true;
+        return repository.gorevGuncelle(
+                id, ad, aciklama, gun, ay, yil);
     }
 
     public boolean durumGuncelle(int id, int yeniDurum) {
@@ -90,14 +64,15 @@ public class GorevYonetimService {
             return false;
         }
 
-        if (bulunan.getDurum() == 2 && yeniDurum != 2) {
-            return false;
+        // Görev tamamlanınca sorumlunun aktif görev sayısı azalır
+        if (yeniDurum == 2 && bulunan.getDurum() != 2) {
+            atamaServisi.gorevTamamlandi(id);
         }
 
-        if (yeniDurum == 2 && bulunan.getDurum() != 2) {
-
-            if (atamaServisi != null) {
-                atamaServisi.gorevAtamasiniSil(id);
+        // Tamamlanmış görev yeniden açılırsa sorumlunun sayısı tekrar artar
+        if (yeniDurum != 2 && bulunan.getDurum() == 2) {
+            if (!atamaServisi.gorevYenidenAcilsin(bulunan)) {
+                return false;
             }
         }
 
@@ -129,6 +104,36 @@ public class GorevYonetimService {
 
             gecici = gecici.sonraki;
         }
+    }
+
+    // Arayüz için duruma göre sorgulama
+    public Gorev[] durumaGoreGetir(int arananDurum) {
+
+        Gorev[] hepsi = repository.tumunuGetir();
+        int sayac = 0;
+
+        for (int i = 0; i < hepsi.length; i++) {
+            if (hepsi[i].getDurum() == arananDurum) {
+                sayac++;
+            }
+        }
+
+        Gorev[] sonuc = new Gorev[sayac];
+        int k = 0;
+
+        for (int i = 0; i < hepsi.length; i++) {
+            if (hepsi[i].getDurum() == arananDurum) {
+                sonuc[k] = hepsi[i];
+                k++;
+            }
+        }
+
+        return sonuc;
+    }
+
+    // Arayüz için bütün görevler
+    public Gorev[] gorevleriGetir() {
+        return repository.tumunuGetir();
     }
 
     public void teslimTarihineGoreSirala() {
@@ -182,24 +187,5 @@ public class GorevYonetimService {
 
         return 0;
     }
-
-    private boolean metinEsitMi(String metin1, String metin2) {
-
-        if (metin1 == null || metin2 == null) {
-            return metin1 == metin2;
-        }
-
-        if (metin1.length() != metin2.length()) {
-            return false;
-        }
-
-        for (int i = 0; i < metin1.length(); i++) {
-
-            if (metin1.charAt(i) != metin2.charAt(i)) {
-                return false;
-            }
-        }
-
-        return true;
-    }
 }
+
